@@ -1,0 +1,101 @@
+"""Application FastAPI : contrat entre le serveur et l'interface (schéma OpenAPI)."""
+
+from fastapi import FastAPI, Request
+from fastapi.responses import JSONResponse
+from opentelemetry.instrumentation.fastapi import FastAPIInstrumentor
+from pydantic import BaseModel
+from pydantic_ai import Agent
+
+from dinosoft import __version__
+from dinosoft.cam.facing import FacingRequest, facing_program
+from dinosoft.cam.feeds import CuttingParams, compute_cutting_params
+from dinosoft.errors import DinosoftError, ErrorParam
+from dinosoft.machine.profile import MachineProfile, profile_from_fluidnc_config
+from dinosoft.materials.library import Material, load_builtin_library
+from dinosoft.recipe.models import Stock, Tool
+from dinosoft.settings import Settings
+from dinosoft.telemetry import setup_telemetry
+
+
+class Health(BaseModel):
+    """Réponse de /api/health."""
+
+    status: str
+    version: str
+
+
+class ApiError(BaseModel):
+    """Erreur renvoyée à l'interface, qui traduit ``code`` (clé i18n ``errors.<code>``)."""
+
+    code: str
+    params: dict[str, ErrorParam]
+
+
+class FluidNCImport(BaseModel):
+    """Contenu d'un config.yaml FluidNC à transformer en profil."""
+
+    profile_id: str
+    config_yaml: str
+    name: str | None = None
+
+
+class FacingPlanRequest(BaseModel):
+    """Demande de surfaçage depuis l'étape Préparation."""
+
+    stock: Stock
+    tool: Tool
+    profile: MachineProfile
+    facing: FacingRequest
+
+
+class FacingPlan(BaseModel):
+    """Paramètres proposés et programme G-code."""
+
+    params: CuttingParams
+    gcode: list[str]
+
+
+def create_app(settings: Settings | None = None) -> FastAPI:
+    """Construit l'application (une instance par test, une en production)."""
+    settings = settings or Settings.from_env()
+    setup_telemetry(settings.service_name, settings.otlp_endpoint)
+    Agent.instrument_all()
+
+    app = FastAPI(title="Dinosoft", version=__version__)
+    materials = load_builtin_library()
+
+    @app.exception_handler(DinosoftError)
+    async def _dinosoft_error(_: Request, exc: DinosoftError) -> JSONResponse:
+        body = ApiError(code=exc.code.value, params=exc.params)
+        return JSONResponse(status_code=422, content=body.model_dump())
+
+    @app.get("/api/health")
+    def health() -> Health:
+        return Health(status="ok", version=__version__)
+
+    @app.get("/api/materials")
+    def list_materials() -> list[Material]:
+        return materials.materials
+
+    @app.post("/api/machine/profiles/fluidnc")
+    def import_fluidnc(body: FluidNCImport) -> MachineProfile:
+        return profile_from_fluidnc_config(
+            body.config_yaml, profile_id=body.profile_id, name=body.name
+        )
+
+    @app.post("/api/cam/facing")
+    def plan_facing(body: FacingPlanRequest) -> FacingPlan:
+        material = materials.get(body.stock.material_id)
+        params = compute_cutting_params(material, body.tool, body.profile)
+        gcode = facing_program(body.stock, body.tool, body.facing, params)
+        return FacingPlan(params=params, gcode=gcode)
+
+    FastAPIInstrumentor.instrument_app(app)
+    return app
+
+
+def run() -> None:
+    """Point d'entrée « dinosoft » : serveur local de l'atelier."""
+    import uvicorn
+
+    uvicorn.run(create_app(), host="0.0.0.0", port=8000)

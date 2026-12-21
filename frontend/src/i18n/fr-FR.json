@@ -1,0 +1,78 @@
+{
+  "app": {
+    "title": "Dinosoft",
+    "tagline": "Préparer et lancer un usinage en cinq étapes"
+  },
+  "language": {
+    "label": "Langue",
+    "fr": "FR",
+    "en": "EN"
+  },
+  "steps": {
+    "rail": "Étapes de l'usinage",
+    "stock": { "label": "Brut", "hint": "Décrire la matière de départ et la pièce à réaliser." },
+    "preparation": {
+      "label": "Préparation",
+      "hint": "Surfacer, équerrer et choisir la fixation du brut."
+    },
+    "milling": { "label": "Fraisage", "hint": "Ébaucher la pièce en laissant une surépaisseur." },
+    "finishing": {
+      "label": "Finition",
+      "hint": "Passer les trajectoires de finition et les contours."
+    },
+    "final": { "label": "Final", "hint": "Vérifier, contrôler le point zéro, puis lancer." }
+  },
+  "workflow": {
+    "previous": "Étape précédente",
+    "next": "Étape suivante",
+    "validate": "Valider l'étape",
+    "validated": "Étape validée",
+    "locked": "Validez d'abord les étapes précédentes"
+  },
+  "viewport": {
+    "label": "Vue 3D",
+    "placeholder": "La vue 3D du brut, de la pièce et des trajectoires s'affichera ici."
+  },
+  "options": {
+    "title": "Réglages",
+    "expert": "Mode Expert",
+    "expertHint": "Paramètres avancés, réservés aux encadrants."
+  },
+  "machine": {
+    "label": "Machine",
+    "status": {
+      "idle": "Prête",
+      "run": "En mouvement",
+      "hold": "En pause",
+      "jog": "Déplacement manuel",
+      "home": "Prise d'origine",
+      "alarm": "Alarme",
+      "door": "Porte ouverte",
+      "check": "Mode test",
+      "sleep": "En veille",
+      "disconnected": "Déconnectée"
+    }
+  },
+  "materials": {
+    "wood": { "pine": "Pin", "oak": "Chêne", "beech": "Hêtre" },
+    "panel": { "mdf": "MDF", "plywood": "Contreplaqué" }
+  },
+  "errors": {
+    "machine": {
+      "disconnected": "La machine n'est pas connectée.",
+      "alarm": "La machine est en alarme : vérifiez-la avant de continuer.",
+      "timeout": "La machine ne répond pas.",
+      "rejected": "La machine a refusé une commande."
+    },
+    "profile": { "invalid": "Le fichier de configuration de la machine est incomplet ({field})." },
+    "material": { "unknown": "Matériau inconnu." },
+    "cam": {
+      "stock_too_small": "Le brut est trop petit pour cet outil.",
+      "depth_invalid": "La profondeur demandée dépasse l'épaisseur du brut."
+    }
+  },
+  "notFound": {
+    "title": "Page introuvable",
+    "back": "Retour à l'accueil"
+  }
+}

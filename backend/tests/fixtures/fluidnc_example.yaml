@@ -1,0 +1,44 @@
+# Exemple de config.yaml FluidNC (machine fictive) utilisé par les tests.
+# Le vrai fichier de la CNC du fablab sera relevé lors de la première journée de tests.
+board: PiBot V4.96 Pro
+name: Machine de test Dinosoft
+stepping:
+  engine: I2S_STATIC
+  idle_ms: 250
+axes:
+  shared_stepper_disable_pin: NO_PIN
+  x:
+    steps_per_mm: 800
+    max_rate_mm_per_min: 3000
+    acceleration_mm_per_sec2: 100
+    max_travel_mm: 600
+    soft_limits: true
+    homing:
+      cycle: 2
+      positive_direction: false
+      mpos_mm: 0
+      feed_mm_per_min: 100
+      seek_mm_per_min: 800
+  y:
+    steps_per_mm: 800
+    max_rate_mm_per_min: 3000
+    acceleration_mm_per_sec2: 100
+    max_travel_mm: 400
+    homing:
+      cycle: 2
+  z:
+    steps_per_mm: 800
+    max_rate_mm_per_min: 1000
+    acceleration_mm_per_sec2: 50
+    max_travel_mm: 100
+    homing:
+      cycle: 1
+      positive_direction: true
+probe:
+  pin: gpio.36:low
+  check_mode_start: true
+PWM:
+  pwm_hz: 5000
+  output_pin: gpio.25
+  enable_pin: gpio.4
+  speed_map: 0=0.000% 6000=25.000% 24000=100.000%

@@ -1,0 +1,44 @@
+# Matériaux livrés avec Dinosoft.
+# VALEURS DE DÉPART À VALIDER sur la machine du fablab avant tout usage réel.
+# Les noms affichés sont traduits par l'interface (clé i18n : materials.<id>).
+materials:
+  - id: wood.pine
+    family: wood
+    cutting_speed_m_per_min: 400
+    depth_factor: 0.5
+    chip_loads:
+      - { diameter_mm: 3, chip_load_mm: 0.05 }
+      - { diameter_mm: 6, chip_load_mm: 0.10 }
+      - { diameter_mm: 8, chip_load_mm: 0.13 }
+  - id: wood.oak
+    family: wood
+    cutting_speed_m_per_min: 350
+    depth_factor: 0.35
+    chip_loads:
+      - { diameter_mm: 3, chip_load_mm: 0.04 }
+      - { diameter_mm: 6, chip_load_mm: 0.08 }
+      - { diameter_mm: 8, chip_load_mm: 0.10 }
+  - id: wood.beech
+    family: wood
+    cutting_speed_m_per_min: 350
+    depth_factor: 0.35
+    chip_loads:
+      - { diameter_mm: 3, chip_load_mm: 0.04 }
+      - { diameter_mm: 6, chip_load_mm: 0.08 }
+      - { diameter_mm: 8, chip_load_mm: 0.10 }
+  - id: panel.mdf
+    family: panel
+    cutting_speed_m_per_min: 400
+    depth_factor: 0.5
+    chip_loads:
+      - { diameter_mm: 3, chip_load_mm: 0.05 }
+      - { diameter_mm: 6, chip_load_mm: 0.10 }
+      - { diameter_mm: 8, chip_load_mm: 0.12 }
+  - id: panel.plywood
+    family: panel
+    cutting_speed_m_per_min: 400
+    depth_factor: 0.4
+    chip_loads:
+      - { diameter_mm: 3, chip_load_mm: 0.04 }
+      - { diameter_mm: 6, chip_load_mm: 0.09 }
+      - { diameter_mm: 8, chip_load_mm: 0.11 }

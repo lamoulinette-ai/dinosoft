@@ -1,0 +1,78 @@
+{
+  "app": {
+    "title": "Dinosoft",
+    "tagline": "Prepare and run a milling job in five steps"
+  },
+  "language": {
+    "label": "Language",
+    "fr": "FR",
+    "en": "EN"
+  },
+  "steps": {
+    "rail": "Machining steps",
+    "stock": { "label": "Stock", "hint": "Describe the raw material and the part to make." },
+    "preparation": {
+      "label": "Preparation",
+      "hint": "Face, square and choose how the stock is held."
+    },
+    "milling": {
+      "label": "Milling",
+      "hint": "Rough out the part, leaving material for finishing."
+    },
+    "finishing": { "label": "Finishing", "hint": "Run the finishing toolpaths and contours." },
+    "final": { "label": "Final", "hint": "Check everything, verify the zero point, then start." }
+  },
+  "workflow": {
+    "previous": "Previous step",
+    "next": "Next step",
+    "validate": "Validate step",
+    "validated": "Step validated",
+    "locked": "Validate the previous steps first"
+  },
+  "viewport": {
+    "label": "3D view",
+    "placeholder": "The 3D view of the stock, the part and the toolpaths will appear here."
+  },
+  "options": {
+    "title": "Settings",
+    "expert": "Expert mode",
+    "expertHint": "Advanced parameters, for supervisors."
+  },
+  "machine": {
+    "label": "Machine",
+    "status": {
+      "idle": "Ready",
+      "run": "Moving",
+      "hold": "Paused",
+      "jog": "Jogging",
+      "home": "Homing",
+      "alarm": "Alarm",
+      "door": "Door open",
+      "check": "Check mode",
+      "sleep": "Sleeping",
+      "disconnected": "Disconnected"
+    }
+  },
+  "materials": {
+    "wood": { "pine": "Pine", "oak": "Oak", "beech": "Beech" },
+    "panel": { "mdf": "MDF", "plywood": "Plywood" }
+  },
+  "errors": {
+    "machine": {
+      "disconnected": "The machine is not connected.",
+      "alarm": "The machine is in alarm: check it before continuing.",
+      "timeout": "The machine is not responding.",
+      "rejected": "The machine rejected a command."
+    },
+    "profile": { "invalid": "The machine configuration file is incomplete ({field})." },
+    "material": { "unknown": "Unknown material." },
+    "cam": {
+      "stock_too_small": "The stock is too small for this tool.",
+      "depth_invalid": "The requested depth exceeds the stock thickness."
+    }
+  },
+  "notFound": {
+    "title": "Page not found",
+    "back": "Back to home"
+  }
+}

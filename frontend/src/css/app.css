@@ -1,0 +1,20 @@
+/* Règles d'atelier : cibles tactiles d'au moins 48 px, texte courant d'au moins 16 px. */
+html {
+  font-size: 16px;
+}
+
+.q-btn {
+  min-height: 48px;
+}
+
+:focus-visible {
+  outline: 3px solid var(--q-primary);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
