@@ -144,14 +144,14 @@ function onZero(value: ZeroChoice): void {
 
 <style scoped>
 .stock-form {
-  gap: 16px;
+  gap: 12px;
 }
 .stock-form__group {
   gap: 6px;
 }
 .stock-form__legend {
   padding: 0;
-  margin-bottom: 6px;
+  margin-bottom: 2px;
 }
 .stock-form__max {
   font-size: var(--ds-font-small);

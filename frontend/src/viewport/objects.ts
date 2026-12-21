@@ -163,7 +163,7 @@ function addBed(group: Group, model: SceneModel, labels: SceneLabels): void {
   );
   outline.computeLineDistances();
   group.add(outline);
-  addLabel(group, labels.bed, P.bedLabel, { x: x * 0.62, y: -y * 0.06, z: 0 }, LABEL_FONT_PX.small);
+  addLabel(group, labels.bed, P.bedLabel, { x: -x * 0.06, y: y * 0.55, z: 0 }, LABEL_FONT_PX.small);
 }
 
 function addStock(group: Group, model: SceneModel, labels: SceneLabels): void {
