@@ -51,6 +51,19 @@ cd frontend ; npm run lint:check ; npm run typecheck ; npm test ; npm run build 
 python scripts/check_file_sizes.py
 ```
 
+## Livrer un changement
+
+`main` est protégée : tout passe par une pull request, fusionnée en squash quand les
+vérifications passent. Une fois : [GitHub CLI](https://cli.github.com/) installé et
+connecté (`winget install GitHub.cli ; gh auth login`), scripts PowerShell autorisés
+(`Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`) et « Allow auto-merge » coché
+dans les réglages du dépôt.
+
+```powershell
+.\scripts\livrer.ps1 "feat(recipe): modèles du brut"   # branche, commit, PR, fusion auto
+.\scripts\synchro.ps1                                  # avant de reprendre le travail
+```
+
 ## Sécurité
 
 Dinosoft pilote une machine dangereuse. Tout changement du module machine ou du

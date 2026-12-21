@@ -65,7 +65,9 @@ mesure obtenue ou une erreur corrigée, il y ajoute une entrée datée.
   conflictuel si besoin) ; Claude dit ce qu'il y a mis, l'utilisateur vide le dossier.
 - **Aucune commande git**, même en lecture : elles laissent des fichiers de verrou
   impossibles à supprimer. Claude **fournit les commandes git** (PowerShell, enchaînées
-  avec `;`) et l'utilisateur les lance.
+  avec `;`) et l'utilisateur les lance. Pour livrer, Claude donne la ligne
+  `.\scripts\livrer.ps1 "<message Conventional Commits>"` ; pour reprendre,
+  `.\scripts\synchro.ps1`.
 
 **Avec Claude Code sur le poste de l'utilisateur** : git autorisé, **une branche par
 agent**, jamais de push ni de fusion sans accord de l'utilisateur.
