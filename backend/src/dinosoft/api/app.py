@@ -7,14 +7,17 @@ from pydantic import BaseModel
 from pydantic_ai import Agent
 
 from dinosoft import __version__
+from dinosoft.api.machine_routes import machine_router
+from dinosoft.api.recipe_routes import recipe_router
 from dinosoft.cam.defaults import load_machining_defaults
 from dinosoft.cam.facing import FacingRequest, facing_program
 from dinosoft.cam.feeds import CuttingParams, compute_cutting_params
 from dinosoft.errors import DinosoftError, ErrorParam
-from dinosoft.machine.profile import MachineProfile, profile_from_fluidnc_config
+from dinosoft.machine.profile import MachineProfile
 from dinosoft.materials.library import Material, load_builtin_library
 from dinosoft.recipe.models import Stock, Tool
 from dinosoft.settings import Settings
+from dinosoft.storage import MachineProfileStore, RecipeStore, load_example_profile
 from dinosoft.telemetry import setup_telemetry
 
 
@@ -30,14 +33,6 @@ class ApiError(BaseModel):
 
     code: str
     params: dict[str, ErrorParam]
-
-
-class FluidNCImport(BaseModel):
-    """Contenu d'un config.yaml FluidNC à transformer en profil."""
-
-    profile_id: str
-    config_yaml: str
-    name: str | None = None
 
 
 class FacingPlanRequest(BaseModel):
@@ -65,6 +60,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app = FastAPI(title="Dinosoft", version=__version__)
     materials = load_builtin_library()
     machining = load_machining_defaults()
+    profiles = MachineProfileStore(settings.data_dir, load_example_profile())
+    recipes = RecipeStore(settings.data_dir)
 
     @app.exception_handler(DinosoftError)
     async def _dinosoft_error(_: Request, exc: DinosoftError) -> JSONResponse:
@@ -79,12 +76,6 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     def list_materials() -> list[Material]:
         return materials.materials
 
-    @app.post("/api/machine/profiles/fluidnc")
-    def import_fluidnc(body: FluidNCImport) -> MachineProfile:
-        return profile_from_fluidnc_config(
-            body.config_yaml, profile_id=body.profile_id, name=body.name
-        )
-
     @app.post("/api/cam/facing")
     def plan_facing(body: FacingPlanRequest) -> FacingPlan:
         material = materials.get(body.stock.material_id)
@@ -92,6 +83,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         gcode = facing_program(body.stock, body.tool, body.facing, params, machining)
         return FacingPlan(params=params, gcode=gcode)
 
+    app.include_router(machine_router(profiles))
+    app.include_router(recipe_router(recipes, profiles, materials, machining))
     FastAPIInstrumentor.instrument_app(app)
     return app
 

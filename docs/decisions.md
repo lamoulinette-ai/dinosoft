@@ -13,6 +13,7 @@ résume les décisions qui contraignent le code.
 | Dessin | Gabarits paramétriques + assistance IA dans Dinosoft ; import STEP/STL/OBJ/3MF/SVG/DXF, export STEP/STL. |
 | Langues | Français par défaut, anglais fourni ; aucun texte en dur ; le serveur renvoie des codes d'erreur. |
 | Licence | GPL-3.0-only. Briques non commerciales (CAD-Recode) en extensions facultatives. |
+| Stockage | Fichiers JSON dans le dossier de données (`DINOSOFT_DATA_DIR`, sinon dossier utilisateur du système) : `profiles/`, `recipes/`, `state.json`. Une recette brouillon n'a pas encore de brut (`Recipe.stock` facultatif). |
 
 ## À relever lors de la première journée de tests
 

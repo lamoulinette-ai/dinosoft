@@ -138,7 +138,8 @@ class Recipe(_Model):
     schema_version: Literal[1] = 1
     name: str
     machine_profile_id: str
-    stock: Stock
+    stock: Stock | None = None
+    """Absent tant que l'étape Brut n'a pas été remplie."""
     work_zero: WorkZero = WorkZero()
     part: PartSource | None = None
     tools: list[Tool] = Field(default_factory=list)

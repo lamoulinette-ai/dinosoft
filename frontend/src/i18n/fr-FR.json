@@ -92,10 +92,12 @@
       "depth_invalid": "La profondeur demandée dépasse l'épaisseur du brut."
     },
     "recipe": {
-      "not_found": "Recette introuvable."
+      "not_found": "Recette introuvable.",
+      "unreadable": "Le fichier de cette recette est illisible ou abîmé."
     },
     "stock": {
-      "exceeds_travel": "Le brut dépasse la course {axis} de la machine de {excess_mm} mm."
+      "exceeds_travel": "Le brut dépasse la course {axis} de la machine de {excess_mm} mm.",
+      "below_minimum": "Le brut est trop petit en {axis} : {min_mm} mm au minimum."
     },
     "part": {
       "unsupported_format": "Format non pris en charge ({extension}) : utilisez un fichier SVG ou DXF.",

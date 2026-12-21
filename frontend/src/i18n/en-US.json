@@ -92,10 +92,12 @@
       "depth_invalid": "The requested depth exceeds the stock thickness."
     },
     "recipe": {
-      "not_found": "Recipe not found."
+      "not_found": "Recipe not found.",
+      "unreadable": "This recipe file is unreadable or damaged."
     },
     "stock": {
-      "exceeds_travel": "The stock exceeds the machine's {axis} travel by {excess_mm} mm."
+      "exceeds_travel": "The stock exceeds the machine's {axis} travel by {excess_mm} mm.",
+      "below_minimum": "The stock is too small in {axis}: {min_mm} mm minimum."
     },
     "part": {
       "unsupported_format": "Unsupported format ({extension}): use an SVG or DXF file.",

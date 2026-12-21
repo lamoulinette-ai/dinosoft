@@ -1,0 +1,11 @@
+# Profil actif tant qu'aucune vraie machine n'est importée.
+# Valeurs prudentes, signalées comme « profil d'exemple » dans l'interface.
+id: example
+name: example
+controller: fluidnc
+travel: {x: 600, y: 400, z: 100}
+max_rate_mm_per_min: {x: 3000, y: 3000, z: 1000}
+acceleration_mm_per_s2: {x: 100, y: 100, z: 50}
+spindle: {kind: manual}
+has_probe: false
+has_homing: false
