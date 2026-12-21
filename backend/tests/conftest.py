@@ -1,11 +1,14 @@
 from pathlib import Path
 
 import pytest
+from fastapi.testclient import TestClient
 
+from dinosoft.api.app import create_app
 from dinosoft.cam.defaults import MachiningDefaults, load_machining_defaults
 from dinosoft.machine.profile import MachineProfile, profile_from_fluidnc_config
 from dinosoft.materials.library import MaterialLibrary, load_builtin_library
 from dinosoft.recipe.models import Stock, Tool
+from dinosoft.settings import Settings
 
 FIXTURES = Path(__file__).parent / "fixtures"
 
@@ -38,3 +41,13 @@ def pine_block() -> Stock:
 @pytest.fixture
 def machining() -> MachiningDefaults:
     return load_machining_defaults()
+
+
+@pytest.fixture
+def data_dir(tmp_path: Path) -> Path:
+    return tmp_path / "data"
+
+
+@pytest.fixture
+def client(data_dir: Path) -> TestClient:
+    return TestClient(create_app(Settings(data_dir=data_dir)))

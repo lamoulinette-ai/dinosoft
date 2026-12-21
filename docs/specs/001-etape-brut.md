@@ -1,6 +1,6 @@
 # Spec 001 — Étape Brut
 
-Statut : **validée le 21/12/2026**. Tâches 1 et 2 (maquette validée) faites ; tâche 3 à venir.
+Statut : **validée le 21/12/2026**. Tâches 1, 2 (maquette validée) et 3 faites ; tâche 4 à venir.
 
 ## But
 
@@ -81,6 +81,8 @@ Expert : nom de la recette, position de la pièce (décalage X/Y), rotation (0, 
 | `part.unreadable` | — | fichier illisible ou corrompu |
 | `part.empty` | — | aucun contour exploitable |
 | `part.exceeds_stock` | `axis`, `excess_mm` | la pièce (avec la marge) sort du brut |
+| `recipe.unreadable` | `recipe_id` | fichier de recette abîmé (ajout tâche 3) |
+| `stock.below_minimum` | `axis`, `min_mm` | dimension sous `stock_limits.min_dimension_mm` (ajout tâche 3) |
 
 ## Glossaire (à ajouter au CLAUDE.md avant le code)
 
