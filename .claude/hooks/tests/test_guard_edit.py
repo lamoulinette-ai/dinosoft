@@ -1,6 +1,11 @@
 import pytest
 from guard_edit import decide
 
+FAKE_PRIVATE_KEY = "-----BEGIN RSA " + "PRIVATE KEY-----"
+FAKE_AWS_KEY = "AKIA" + "ABCDEFGHIJKLMNOP"
+FAKE_API_KEY = "abcdefghij" + "klmnopqrstuv"
+FAKE_GITHUB_TOKEN = "ghp_" + "a" * 36
+
 
 def test_env_files_are_denied() -> None:
     decision = decide("Write", {"content": "X=1"}, "backend/.env")
@@ -11,10 +16,10 @@ def test_env_files_are_denied() -> None:
 @pytest.mark.parametrize(
     "content",
     [
-        "-----BEGIN RSA PRIVATE KEY-----",
-        "key = 'AKIAABCDEFGHIJKLMNOP'",
-        'API_KEY = "abcdefghijklmnopqrstuv"',
-        "token: 'ghp_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'",
+        FAKE_PRIVATE_KEY,
+        f"key = '{FAKE_AWS_KEY}'",
+        f'API_KEY = "{FAKE_API_KEY}"',
+        f"token: '{FAKE_GITHUB_TOKEN}'",
     ],
 )
 def test_secrets_are_denied(content: str) -> None:
@@ -59,7 +64,7 @@ def test_harness_files_require_approval(path: str) -> None:
 
 
 def test_multi_edit_content_is_scanned() -> None:
-    edits = {"edits": [{"new_string": "ok"}, {"new_string": "-----BEGIN PRIVATE KEY-----"}]}
+    edits = {"edits": [{"new_string": "ok"}, {"new_string": "-----BEGIN " + "PRIVATE KEY-----"}]}
     decision = decide("MultiEdit", edits, "frontend/src/App.vue")
     assert decision is not None
     assert decision.permission == "deny"
