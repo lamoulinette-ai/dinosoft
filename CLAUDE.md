@@ -136,6 +136,15 @@ anglais via i18n. Correspondance obligatoire :
 | Membre formé | `trained_member` |
 | Encadrant | `supervisor` |
 | Mode Expert | `expert_mode` |
+| Recette brouillon | `recipe_draft` |
+| Profil actif | `active_profile` |
+| Profil d'exemple | `example_profile` |
+| Dossier de données | `data_dir` |
+| Géométrie de la pièce | `part_geometry` |
+| Placement de la pièce | `part_placement` |
+| Marge | `margin` |
+| Polyligne | `polyline` |
+| Boîte englobante | `bounding_box` |
 
 Tout nouveau concept est ajouté à ce tableau **avant** d'apparaître dans le code.
 
@@ -148,6 +157,8 @@ Tout nouveau concept est ajouté à ce tableau **avant** d'apparaître dans le c
 | Point zéro / Palpage | Zero point / Probing |
 | Encadrant / Membre formé | Supervisor / Trained member |
 | Mode Expert | Expert mode |
+| Recette brouillon / Profil d'exemple | Draft recipe / Example profile |
+| Pièce / Marge / Placement | Part / Margin / Placement |
 | Prête / En mouvement / En pause / Alarme / Déconnectée | Ready / Moving / Paused / Alarm / Disconnected |
 
 Langue de l'interface : français par défaut, anglais fourni, choix mémorisé. Le serveur
