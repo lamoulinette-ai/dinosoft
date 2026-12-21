@@ -8,6 +8,7 @@ from pydantic_ai import Agent
 
 from dinosoft import __version__
 from dinosoft.api.machine_routes import machine_router
+from dinosoft.api.part_routes import part_router
 from dinosoft.api.recipe_routes import recipe_router
 from dinosoft.cam.defaults import load_machining_defaults
 from dinosoft.cam.facing import FacingRequest, facing_program
@@ -17,7 +18,12 @@ from dinosoft.machine.profile import MachineProfile
 from dinosoft.materials.library import Material, load_builtin_library
 from dinosoft.recipe.models import Stock, Tool
 from dinosoft.settings import Settings
-from dinosoft.storage import MachineProfileStore, RecipeStore, load_example_profile
+from dinosoft.storage import (
+    MachineProfileStore,
+    PartFileStore,
+    RecipeStore,
+    load_example_profile,
+)
 from dinosoft.telemetry import setup_telemetry
 
 
@@ -62,6 +68,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     machining = load_machining_defaults()
     profiles = MachineProfileStore(settings.data_dir, load_example_profile())
     recipes = RecipeStore(settings.data_dir)
+    parts = PartFileStore(settings.data_dir)
 
     @app.exception_handler(DinosoftError)
     async def _dinosoft_error(_: Request, exc: DinosoftError) -> JSONResponse:
@@ -84,7 +91,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         return FacingPlan(params=params, gcode=gcode)
 
     app.include_router(machine_router(profiles))
-    app.include_router(recipe_router(recipes, profiles, materials, machining))
+    app.include_router(recipe_router(recipes, profiles, parts, materials, machining))
+    app.include_router(part_router(recipes, parts, machining.part_import))
     FastAPIInstrumentor.instrument_app(app)
     return app
 

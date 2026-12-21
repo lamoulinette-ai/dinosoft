@@ -1,0 +1,7 @@
+# Paquets dont la licence a été vérifiée à la main dans le fichier LICENSE du paquet.
+# Revoir l'entrée à chaque changement de version majeure.
+
+[reviewed]
+# 6.6.32 (dépendance de @tresjs/core) : package.json indique « SEE LICENSE IN LICENSE »,
+# le fichier LICENSE contient le texte MIT (Bela Bohlender 2024, Coconut Capital 2023).
+"@pmndrs/pointer-events" = "MIT"

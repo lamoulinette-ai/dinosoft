@@ -52,6 +52,7 @@ describe('traductions', () => {
       'part.unreadable',
       'part.empty',
       'part.exceeds_stock',
+      'part.too_large',
       'material.unknown',
       'cam.stock_too_small',
       'cam.depth_invalid',

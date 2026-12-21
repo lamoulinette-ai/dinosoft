@@ -3,13 +3,147 @@ html {
   font-size: 16px;
 }
 
+/* Jetons de l'interface : mêmes noms en clair et en sombre. */
+:root {
+  --ds-font-title: 1.5rem;
+  --ds-font-body: 1rem;
+  --ds-font-label: 0.9375rem;
+  --ds-font-small: 0.875rem;
+  --ds-font-brand: 1.25rem;
+  --ds-radius: 8px;
+  --ds-radius-large: 12px;
+  --ds-on-dark: #ffffff;
+  --ds-on-dark-border: rgba(255, 255, 255, 0.4);
+  --ds-logo-plate: #e6cfa8;
+  --ds-logo-letter: #ffffff;
+  --ds-example-bg: #fff4e5;
+  --ds-example-text: #8a3b00;
+  --ds-viewport-bg: #17201c;
+  --ds-viewport-text: #e8eeeb;
+  --ds-cam-shadow: 0 1px 3px rgba(0, 0, 0, 0.18);
+}
+
+body.body--light {
+  --ds-bg: #f4f6f5;
+  --ds-header: #16211d;
+  --ds-surface: #ffffff;
+  --ds-surface-2: #fafbfa;
+  --ds-surface-3: #eef1ef;
+  --ds-border: #d5dbd8;
+  --ds-divider: #e3e8e5;
+  --ds-field-border: #9aa5a0;
+  --ds-text: #1d2522;
+  --ds-text-2: #3d4642;
+  --ds-muted: #5b6661;
+  --ds-disabled: #8a938f;
+  --ds-accent-icon: #1f6f5c;
+  --ds-accent-soft: #e8f3f0;
+  --ds-accent-text: #174f42;
+  --ds-error-text: #b71c1c;
+  --ds-error-border: #c62828;
+  --ds-step-current: #16211d;
+  --ds-cam-on: #ffffff;
+  --ds-cta-off-bg: #c3d3ce;
+  --ds-cta-off-text: #4f5d58;
+  --ds-shadow: 0 1px 2px rgba(22, 33, 29, 0.05), 0 8px 24px rgba(22, 33, 29, 0.07);
+}
+
+body.body--dark {
+  --ds-bg: #0e1412;
+  --ds-header: #090d0c;
+  --ds-surface: #18211e;
+  --ds-surface-2: #1f2a26;
+  --ds-surface-3: #24302b;
+  --ds-border: #33413b;
+  --ds-divider: #2a3631;
+  --ds-field-border: #62726b;
+  --ds-text: #e6ece9;
+  --ds-text-2: #c3ccc8;
+  --ds-muted: #9fada7;
+  --ds-disabled: #6f7c77;
+  --ds-accent-icon: #5cc0a3;
+  --ds-accent-soft: #173a31;
+  --ds-accent-text: #8fdcc5;
+  --ds-error-text: #ff8a80;
+  --ds-error-border: #ef5350;
+  --ds-step-current: #ffffff;
+  --ds-cam-on: #33413b;
+  --ds-cta-off-bg: #26322d;
+  --ds-cta-off-text: #8a9893;
+  --ds-shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 24px rgba(0, 0, 0, 0.35);
+}
+
+body {
+  background: var(--ds-bg);
+  color: var(--ds-text);
+}
+
 .q-btn {
   min-height: 48px;
 }
 
 :focus-visible {
-  outline: 3px solid var(--q-primary);
+  outline: 3px solid var(--ds-accent-icon);
   outline-offset: 2px;
+}
+
+/* Panneaux de l'interface. */
+.ds-panel {
+  background: var(--ds-surface);
+  border: 1px solid var(--ds-border);
+  border-radius: var(--ds-radius-large);
+  box-shadow: var(--ds-shadow);
+}
+
+.ds-field-label {
+  font-size: var(--ds-font-label);
+  font-weight: 500;
+  color: var(--ds-text);
+}
+
+.ds-muted {
+  color: var(--ds-muted);
+}
+
+.ds-error {
+  color: var(--ds-error-text);
+  font-size: var(--ds-font-label);
+}
+
+.ds-fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+/* Champs Quasar aux couleurs des jetons. */
+.ds-field.q-field--outlined .q-field__control:before {
+  border-color: var(--ds-field-border);
+}
+
+.ds-field.q-field--outlined.q-field--error .q-field__control:after,
+.ds-field.q-field--outlined.q-field--error .q-field__control:before {
+  border-color: var(--ds-error-border);
+  border-width: 2px;
+}
+
+.ds-field .q-field__native,
+.ds-field .q-field__input {
+  font-size: var(--ds-font-body);
+  color: var(--ds-text);
+}
+
+.ds-field .q-field__suffix {
+  color: var(--ds-muted);
+  font-size: var(--ds-font-small);
+}
+
+.ds-outline-btn {
+  border: 1px solid var(--ds-field-border);
+  border-radius: var(--ds-radius);
+  background: var(--ds-surface);
+  color: var(--ds-text);
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -1,7 +1,8 @@
 {
   "app": {
     "title": "Dinosoft",
-    "tagline": "Préparer et lancer un usinage en cinq étapes"
+    "tagline": "Préparer et lancer un usinage en cinq étapes",
+    "logo": "Logo Dinosoft"
   },
   "language": {
     "label": "Langue",
@@ -33,19 +34,42 @@
   },
   "workflow": {
     "previous": "Étape précédente",
-    "next": "Étape suivante",
-    "validate": "Valider l'étape",
     "validated": "Étape validée",
-    "locked": "Validez d'abord les étapes précédentes"
+    "locked": "Validez d'abord les étapes précédentes",
+    "validateContinue": "Valider et continuer",
+    "reasonDimensions": "Renseignez les dimensions du brut.",
+    "reasonFix": "Corrigez les valeurs signalées pour continuer.",
+    "reasonReading": "Lecture du dessin en cours…",
+    "reasonStarting": "Préparation de la recette…",
+    "reasonServer": "Le serveur doit répondre pour continuer."
   },
   "viewport": {
     "label": "Vue 3D",
-    "placeholder": "La vue 3D du brut, de la pièce et des trajectoires s'affichera ici."
+    "placeholder": "La vue 3D du brut, de la pièce et des trajectoires s'affichera ici.",
+    "camera": "Point de vue",
+    "cameraTop": "Dessus",
+    "cameraFront": "Face",
+    "camera34": "3/4",
+    "fit": "Recadrer",
+    "bed": "Plateau {x} × {y} mm",
+    "emptyHint": "Saisissez les dimensions du brut pour le voir ici.",
+    "computing": "Calcul du contour…",
+    "dimension": "{value} mm",
+    "excess": "+{excess_mm} mm",
+    "summary": "Brut {x} × {y} × {z} mm en {material}",
+    "summaryEmpty": "Aucun brut décrit pour l'instant.",
+    "summaryExceeds": "dépasse la course {axis} de {excess_mm} mm",
+    "summaryReading": "dessin de la pièce en cours de lecture",
+    "summaryPart": "pièce {x} × {y} mm centrée",
+    "summaryPartPlaced": "pièce {x} × {y} mm à la position réglée",
+    "summaryZeroCorner": "point zéro au coin avant gauche",
+    "summaryZeroCenter": "point zéro au centre"
   },
   "options": {
     "title": "Réglages",
     "expert": "Mode Expert",
-    "expertHint": "Paramètres avancés, réservés aux encadrants."
+    "expertHint": "Paramètres avancés, réservés aux encadrants.",
+    "expertStockHint": "Nom, position, rotation, marge"
   },
   "machine": {
     "label": "Machine",
@@ -60,7 +84,9 @@
       "check": "Mode test",
       "sleep": "En veille",
       "disconnected": "Déconnectée"
-    }
+    },
+    "exampleProfile": "Profil d'exemple",
+    "exampleProfileHint": "Aucune vraie machine n'est encore importée : les courses sont celles d'une machine d'exemple."
   },
   "materials": {
     "wood": {
@@ -103,11 +129,59 @@
       "unsupported_format": "Format non pris en charge ({extension}) : utilisez un fichier SVG ou DXF.",
       "unreadable": "Le fichier de la pièce est illisible ou endommagé.",
       "empty": "Le fichier ne contient aucun contour utilisable.",
-      "exceeds_stock": "La pièce dépasse du brut de {excess_mm} mm en {axis}, marge comprise."
+      "exceeds_stock": "La pièce dépasse du brut de {excess_mm} mm en {axis}, marge comprise.",
+      "too_large": "Fichier trop lourd : {max_mb} Mo au maximum."
+    },
+    "server": {
+      "unreachable": "Le serveur Dinosoft ne répond pas : vérifiez qu'il est lancé.",
+      "failed": "Le serveur a rencontré un problème. Réessayez."
     }
   },
   "notFound": {
     "title": "Page introuvable",
     "back": "Retour à l'accueil"
+  },
+  "theme": {
+    "label": "Thème de l'affichage : {mode}. Toucher pour changer.",
+    "auto": "automatique (suit le système)",
+    "light": "clair",
+    "dark": "sombre"
+  },
+  "stock": {
+    "material": "Matière",
+    "dimensions": "Dimensions du brut",
+    "length": "Longueur (X)",
+    "width": "Largeur (Y)",
+    "thickness": "Épaisseur (Z)",
+    "unit": "mm",
+    "max": "(max {x} × {y} mm)",
+    "zero": "Point zéro (dessus du brut)",
+    "zeroCorner": "Coin avant gauche",
+    "zeroCenter": "Centre",
+    "part": "Pièce à réaliser",
+    "importPart": "Importer un dessin (SVG ou DXF)",
+    "replace": "Remplacer",
+    "partCentred": "{x} × {y} mm · centrée sur le brut",
+    "partPlaced": "{x} × {y} mm · position réglée",
+    "partSize": "{x} × {y} mm",
+    "reading": "Lecture du dessin…",
+    "dismissError": "Fermer",
+    "helpMaterial": "Aide sur la matière",
+    "helpMaterialText": "La matière règle les vitesses de coupe et la profondeur de chaque passe.",
+    "helpZero": "Aide sur le point zéro",
+    "helpZeroText": "Le point zéro est l'endroit du dessus du brut où vous placerez la pointe de la fraise avant de lancer l'usinage.",
+    "recipeName": "Nom de la recette",
+    "offsetX": "Décalage X",
+    "offsetY": "Décalage Y",
+    "rotation": "Rotation",
+    "rotationValue": "{deg}°",
+    "margin": "Marge minimale",
+    "marginAuto": "Auto",
+    "recentre": "Recentrer la pièce",
+    "placementNeedsPart": "Importez d'abord un dessin pour régler son placement.",
+    "placementNeedsStock": "Le placement se règle une fois le brut enregistré par « Valider et continuer »."
+  },
+  "recipe": {
+    "defaultName": "Recette du {date}"
   }
 }

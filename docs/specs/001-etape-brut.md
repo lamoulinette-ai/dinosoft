@@ -1,6 +1,6 @@
 # Spec 001 — Étape Brut
 
-Statut : **validée le 21/12/2026**. Tâches 1, 2 (maquette validée) et 3 faites ; tâche 4 à venir.
+Statut : **validée le 21/12/2026**. Tâches 1, 2 (maquette validée) et 3 faites ; 4 et 5 faites ; tâche 6 (relecture) à venir. Rendu 3D à vérifier sur tablette.
 
 ## But
 
@@ -69,6 +69,18 @@ Expert : nom de la recette, position de la pièce (décalage X/Y), rotation (0, 
 | `PUT` | `/api/recipes/{id}/stock` | enregistre brut et point zéro, après contrôle des courses |
 | `POST` | `/api/recipes/{id}/part` | envoie un fichier SVG ou DXF ; renvoie `PartGeometry` et le placement centré |
 | `PUT` | `/api/recipes/{id}/part/placement` | modifie position et rotation, après contrôle des marges |
+| `GET` | `/api/recipes/{id}/part` | relit la géométrie et le placement de la pièce (ajout tâche 4) |
+
+## Précisions validées le 21/12/2026 (tâches 4 et 5)
+
+- `PartSource.placement` absent = pièce **centrée automatiquement** : elle peut être
+  importée avant la saisie du brut et se recentre quand le brut change. Un placement
+  choisi est revérifié (marges) à chaque changement du brut.
+- La géométrie est ramenée à l'origine (coin avant gauche de la boîte englobante en 0, 0).
+  L'axe Y du SVG (vers le bas) est retourné pour suivre celui de la machine (vers l'arrière).
+- Le fichier importé est copié dans `parts/` du dossier de données et relu à la demande.
+- Le serveur et l'interface sont développés en parallèle ; l'interface suit le contrat
+  ci-dessus pour les routes de la pièce, puis est branchée sur les vraies routes.
 
 ## Erreurs (à ajouter dans `errors.py`, `fr-FR.json`, `en-US.json`)
 
@@ -82,6 +94,7 @@ Expert : nom de la recette, position de la pièce (décalage X/Y), rotation (0, 
 | `part.empty` | — | aucun contour exploitable |
 | `part.exceeds_stock` | `axis`, `excess_mm` | la pièce (avec la marge) sort du brut |
 | `recipe.unreadable` | `recipe_id` | fichier de recette abîmé (ajout tâche 3) |
+| `part.too_large` | `max_mb` | fichier plus gros que `part_import.max_file_mb` (ajout tâche 4) |
 | `stock.below_minimum` | `axis`, `min_mm` | dimension sous `stock_limits.min_dimension_mm` (ajout tâche 3) |
 
 ## Glossaire (à ajouter au CLAUDE.md avant le code)

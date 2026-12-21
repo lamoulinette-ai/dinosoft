@@ -1,0 +1,107 @@
+import type {
+  ErrorInfo,
+  ErrorParams,
+  Material,
+  PartPlacement,
+  PartView,
+  ProfileList,
+  RecipeSummary,
+  Stock,
+  StoredRecipe,
+  WorkZero,
+} from './types';
+
+/** Code affiché quand le serveur est injoignable. */
+export const UNREACHABLE = 'server.unreachable';
+/** Code affiché quand le serveur échoue sans erreur métier. */
+export const FAILED = 'server.failed';
+
+/** Échec d'un appel au serveur, porteur d'un code d'erreur traduisible. */
+export class ApiError extends Error {
+  readonly code: string;
+  readonly params: ErrorParams;
+
+  constructor(code: string, params: ErrorParams = {}) {
+    super(code);
+    this.name = 'ApiError';
+    this.code = code;
+    this.params = params;
+  }
+}
+
+/** Ramène n'importe quelle erreur levée par un appel à un code traduisible. */
+export function toErrorInfo(error: unknown): ErrorInfo {
+  if (error instanceof ApiError) return { code: error.code, params: error.params };
+  return { code: FAILED, params: {} };
+}
+
+function isBusinessError(body: unknown): body is ErrorInfo {
+  if (typeof body !== 'object' || body === null) return false;
+  const candidate = body as Record<string, unknown>;
+  return (
+    typeof candidate.code === 'string' &&
+    typeof candidate.params === 'object' &&
+    candidate.params !== null
+  );
+}
+
+async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
+  let response: Response;
+  try {
+    response = await fetch(`/api${path}`, init);
+  } catch {
+    throw new ApiError(UNREACHABLE);
+  }
+  if (response.status === 422) {
+    const body: unknown = await response.json().catch(() => null);
+    if (isBusinessError(body)) throw new ApiError(body.code, body.params);
+    throw new ApiError(FAILED);
+  }
+  if (response.status >= 502 && response.status <= 504) throw new ApiError(UNREACHABLE);
+  if (!response.ok) throw new ApiError(FAILED);
+  try {
+    return (await response.json()) as T;
+  } catch {
+    throw new ApiError(FAILED);
+  }
+}
+
+function sendJson<T>(method: 'POST' | 'PUT', path: string, body: unknown): Promise<T> {
+  return request<T>(path, {
+    method,
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  });
+}
+
+/** Appels typés aux routes `/api` du serveur local. */
+export const api = {
+  listMaterials: (): Promise<Material[]> => request('/materials'),
+
+  listProfiles: (): Promise<ProfileList> => request('/machine/profiles'),
+
+  activateProfile: (profileId: string): Promise<ProfileList> =>
+    sendJson('PUT', '/machine/profiles/active', { profile_id: profileId }),
+
+  createRecipe: (name: string, machineProfileId: string): Promise<StoredRecipe> =>
+    sendJson('POST', '/recipes', { name, machine_profile_id: machineProfileId }),
+
+  listRecipes: (): Promise<RecipeSummary[]> => request('/recipes'),
+
+  getRecipe: (id: string): Promise<StoredRecipe> => request(`/recipes/${encodeURIComponent(id)}`),
+
+  updateStock: (id: string, stock: Stock, workZero: WorkZero): Promise<StoredRecipe> =>
+    sendJson('PUT', `/recipes/${encodeURIComponent(id)}/stock`, { stock, work_zero: workZero }),
+
+  uploadPart: (id: string, file: File): Promise<PartView> => {
+    const form = new FormData();
+    form.append('file', file, file.name);
+    return request(`/recipes/${encodeURIComponent(id)}/part`, { method: 'POST', body: form });
+  },
+
+  getPart: (id: string): Promise<PartView | null> =>
+    request(`/recipes/${encodeURIComponent(id)}/part`),
+
+  updatePlacement: (id: string, placement: PartPlacement | null): Promise<PartView> =>
+    sendJson('PUT', `/recipes/${encodeURIComponent(id)}/part/placement`, { placement }),
+};

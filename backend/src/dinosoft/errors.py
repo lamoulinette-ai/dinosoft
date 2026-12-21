@@ -20,6 +20,7 @@ class ErrorCode(StrEnum):
     PART_UNREADABLE = "part.unreadable"
     PART_EMPTY = "part.empty"
     PART_EXCEEDS_STOCK = "part.exceeds_stock"
+    PART_TOO_LARGE = "part.too_large"
     MATERIAL_UNKNOWN = "material.unknown"
     STOCK_TOO_SMALL = "cam.stock_too_small"
     DEPTH_INVALID = "cam.depth_invalid"
