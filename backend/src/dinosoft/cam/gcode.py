@@ -33,6 +33,7 @@ def to_grbl_gcode(
     feed_mm_per_min: float,
     plunge_mm_per_min: float,
     safe_z: float,
+    spindle_warmup_s: float,
     program_name: str,
 ) -> list[str]:
     """Produit un programme complet, sans commentaire localisé."""
@@ -41,7 +42,7 @@ def to_grbl_gcode(
         "G21 G90 G17 G94",
         f"G0 Z{safe_z:.3f}",
         f"M3 S{spindle_rpm:.0f}",
-        "G4 P3",
+        f"G4 P{spindle_warmup_s:g}",
     ]
     for move in moves:
         if move.kind == "rapid":

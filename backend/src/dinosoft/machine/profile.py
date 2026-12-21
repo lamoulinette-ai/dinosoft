@@ -51,10 +51,7 @@ class MachineProfile(BaseModel):
     has_probe: bool
     has_homing: bool
     rigidity: Annotated[float, Field(ge=0.2, le=1.0)] = 0.6
-    """Coefficient de rigidité (0,2 = très souple, 1 = machine industrielle).
-
-    Il n'est pas dans le config.yaml : l'encadrant le règle.
-    """
+    """Coefficient de rigidité de la machine, de 0,2 (très souple) à 1 (industrielle)."""
 
 
 def _axis(axes: dict[str, Any], name: str) -> dict[str, Any]:
@@ -115,7 +112,7 @@ def profile_from_fluidnc_config(
     """Construit un profil à partir du contenu d'un config.yaml FluidNC.
 
     Seules les valeurs présentes dans le fichier sont reprises ; la rigidité garde sa
-    valeur par défaut et doit être réglée par l'encadrant.
+    valeur par défaut.
     """
     try:
         config = yaml.safe_load(text)

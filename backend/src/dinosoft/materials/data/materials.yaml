@@ -1,6 +1,4 @@
-# Matériaux livrés avec Dinosoft.
-# VALEURS DE DÉPART À VALIDER sur la machine du fablab avant tout usage réel.
-# Les noms affichés sont traduits par l'interface (clé i18n : materials.<id>).
+# Matériaux livrés avec Dinosoft. Noms affichés : clé i18n materials.<id>.
 materials:
   - id: wood.pine
     family: wood

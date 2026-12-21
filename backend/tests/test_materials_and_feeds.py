@@ -1,5 +1,6 @@
 import pytest
 
+from dinosoft.cam.defaults import MachiningDefaults
 from dinosoft.cam.feeds import compute_cutting_params
 from dinosoft.errors import DinosoftError, ErrorCode
 from dinosoft.machine.profile import MachineProfile, SpindleProfile
@@ -26,9 +27,12 @@ def test_chip_load_is_interpolated(library: MaterialLibrary) -> None:
 
 
 def test_params_respect_machine_limits(
-    library: MaterialLibrary, profile: MachineProfile, flat_6mm: Tool
+    library: MaterialLibrary,
+    profile: MachineProfile,
+    flat_6mm: Tool,
+    machining: MachiningDefaults,
 ) -> None:
-    params = compute_cutting_params(library.get("wood.pine"), flat_6mm, profile)
+    params = compute_cutting_params(library.get("wood.pine"), flat_6mm, profile, machining)
     assert 6000 <= params.spindle_rpm <= 24000
     assert params.feed_mm_per_min <= 3000
     assert params.plunge_mm_per_min <= 1000
@@ -37,19 +41,37 @@ def test_params_respect_machine_limits(
 
 
 def test_softer_machine_cuts_slower(
-    library: MaterialLibrary, profile: MachineProfile, flat_6mm: Tool
+    library: MaterialLibrary,
+    profile: MachineProfile,
+    flat_6mm: Tool,
+    machining: MachiningDefaults,
 ) -> None:
     stiff = profile.model_copy(update={"rigidity": 1.0})
     soft = profile.model_copy(update={"rigidity": 0.3})
     oak = library.get("wood.oak")
-    fast = compute_cutting_params(oak, flat_6mm, stiff)
-    slow = compute_cutting_params(oak, flat_6mm, soft)
+    fast = compute_cutting_params(oak, flat_6mm, stiff, machining)
+    slow = compute_cutting_params(oak, flat_6mm, soft, machining)
     assert slow.depth_per_pass_mm < fast.depth_per_pass_mm
 
 
 def test_router_needs_manual_speed(
-    library: MaterialLibrary, profile: MachineProfile, flat_6mm: Tool
+    library: MaterialLibrary,
+    profile: MachineProfile,
+    flat_6mm: Tool,
+    machining: MachiningDefaults,
 ) -> None:
     router = profile.model_copy(update={"spindle": SpindleProfile(kind="manual")})
-    params = compute_cutting_params(library.get("panel.mdf"), flat_6mm, router)
+    params = compute_cutting_params(library.get("panel.mdf"), flat_6mm, router, machining)
     assert params.manual_spindle
+
+
+def test_defaults_fill_missing_spindle_range(
+    library: MaterialLibrary,
+    profile: MachineProfile,
+    flat_6mm: Tool,
+    machining: MachiningDefaults,
+) -> None:
+    bare = profile.model_copy(update={"spindle": SpindleProfile(kind="manual")})
+    params = compute_cutting_params(library.get("wood.pine"), flat_6mm, bare, machining)
+    assert machining.spindle.min_rpm <= params.spindle_rpm <= machining.spindle.max_rpm
+    assert params.plunge_mm_per_min == round(params.feed_mm_per_min * machining.feeds.plunge_ratio)

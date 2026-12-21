@@ -9,15 +9,27 @@ description: Écrire ou modifier le code Python du backend de Dinosoft (Python 3
 
 Gestion par `uv`, dans `backend/` :
 
-```bash
-uv sync
-uv run ruff check . && uv run ruff format --check . && uv run mypy && uv run pytest
 ```
+uv sync ; uv run ruff check . ; uv run ruff format --check . ; uv run mypy ; uv run pytest
+```
+
+(PowerShell : enchaîner avec `;`.) Puis, à la racine : `python scripts/check_file_sizes.py`.
 
 Tout doit passer avant de rendre la main. Ne désactive pas une règle ruff ou mypy pour
 faire passer un fichier ; si c'est vraiment nécessaire, commentaire qui explique pourquoi.
 
 ## Conventions
+
+- Plan validé avant d'écrire (CLAUDE.md, règle 0) ; vocabulaire du glossaire (CLAUDE.md §3),
+  tout nouveau concept y est ajouté avant d'apparaître dans le code.
+- 500 lignes au plus par fichier ; une responsabilité par module.
+- **Le code ne raconte rien** : docstring = ce que fait la fonction, en une ou deux
+  phrases ; ni mesure, ni historique, ni justification. Ces éléments vont dans
+  `lessons.md` (non commité, jamais cité dans le code).
+- **Aucun paramètre d'usinage en dur** : matériaux dans `materials/data/materials.yaml`,
+  valeurs par défaut dans `cam/data/machining.yaml` (modèle `MachiningDefaults`),
+  caractéristiques de la machine dans le profil. Les bornes de validation Pydantic
+  ne sont pas des paramètres d'usinage.
 
 - Python ≥ 3.12 : `type` alias, `X | None`, `StrEnum`, génériques PEP 695 bienvenus.
 - mypy `strict` : toute fonction publique annotée, aucun `Any` qui fuit d'un module.
@@ -48,6 +60,12 @@ faire passer un fichier ; si c'est vraiment nécessaire, commentaire qui expliqu
   (`retries`).
 - En test : `pydantic_ai.models.test.TestModel` ou `FunctionModel`, jamais un vrai modèle.
   Les essais avec de vrais modèles portent le marqueur `llm`.
+
+## Traitements longs
+
+- Scripts : opérations indépendantes parallélisées (`--workers`, borné), progression `tqdm`.
+- API : un calcul long expose sa progression (rappel `on_progress` côté pilote, puis
+  remontée à l'interface).
 
 ## Tests
 

@@ -1,4 +1,4 @@
-"""Réglages lus dans l'environnement (aucune valeur secrète dans le code)."""
+"""Réglages lus dans les variables d'environnement."""
 
 import os
 

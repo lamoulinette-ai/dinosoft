@@ -61,7 +61,7 @@ watch(step, (value) => workflow.goTo(value), { immediate: true });
 <style scoped>
 .viewport {
   min-height: 40vh;
-  border: 2px dashed var(--q-grey-5, #bdbdbd);
+  border: 2px dashed currentColor;
   border-radius: 8px;
   text-align: center;
 }

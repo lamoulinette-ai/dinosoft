@@ -7,7 +7,7 @@ import { createI18n } from 'vue-i18n';
 import messages, { DEFAULT_LOCALE, FALLBACK_LOCALE } from '@/i18n';
 
 export type MessageLanguages = keyof typeof messages;
-// Le français est le schéma de référence : l'anglais doit avoir exactement les mêmes clés.
+// Schéma de référence des messages : le français.
 export type MessageSchema = (typeof messages)['fr-FR'];
 
 /* eslint-disable @typescript-eslint/no-empty-object-type */
@@ -26,7 +26,7 @@ function savedLocale(): MessageLanguages {
     const value = window.localStorage.getItem(STORAGE_KEY);
     if (value && value in messages) return value as MessageLanguages;
   } catch {
-    // Stockage indisponible : on garde la langue par défaut.
+    // Stockage indisponible.
   }
   return DEFAULT_LOCALE;
 }
@@ -41,13 +41,12 @@ export const i18n = createI18n<{ message: MessageSchema }, MessageLanguages, fal
 /** Change la langue de l'interface et des composants Quasar, et la mémorise. */
 export function setLocale(locale: MessageLanguages): void {
   i18n.global.locale.value = locale;
-  // Les packs Quasar ne respectent pas exactOptionalPropertyTypes : conversion explicite.
   Lang.set(quasarLangs[locale] as unknown as Parameters<typeof Lang.set>[0]);
   document.documentElement.lang = locale.slice(0, 2);
   try {
     window.localStorage.setItem(STORAGE_KEY, locale);
   } catch {
-    // Préférence non mémorisée : sans conséquence.
+    // Stockage indisponible.
   }
 }
 

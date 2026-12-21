@@ -1,6 +1,6 @@
 """Chargement et consultation des matériaux.
 
-Les noms affichés ne sont pas ici : l'interface traduit ``materials.<id>``.
+Les noms affichés sont traduits par l'interface (clé ``materials.<id>``).
 """
 
 import itertools

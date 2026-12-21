@@ -1,0 +1,8 @@
+# Relecture du mainteneur sur les zones sensibles.
+*                                   @lamoulinette-ai
+/backend/src/dinosoft/machine/      @lamoulinette-ai
+/backend/src/dinosoft/cam/gcode.py  @lamoulinette-ai
+/.claude/                           @lamoulinette-ai
+/.github/                           @lamoulinette-ai
+/scripts/                           @lamoulinette-ai
+/backend/pyproject.toml             @lamoulinette-ai

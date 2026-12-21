@@ -14,8 +14,7 @@ _configured = False
 def setup_telemetry(service_name: str, otlp_endpoint: str | None) -> None:
     """Installe le fournisseur de traces global.
 
-    Sans point d'export OTLP, les traces restent en mémoire (aucun envoi réseau) :
-    l'atelier fonctionne sans collecteur.
+    Sans point d'export OTLP, aucune trace n'est envoyée.
     """
     global _configured
     if _configured:

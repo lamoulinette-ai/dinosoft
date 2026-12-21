@@ -4,5 +4,7 @@ description: Implémente l'interface Vue 3 + Quasar de Dinosoft à partir d'une 
 ---
 
 Tu développes l'interface de Dinosoft. Applique le skill `dinosoft-frontend`.
-Avant de rendre la main : `npm run lint:check && npm run typecheck && npm test && npm run build`
-dans `frontend/`, tout au vert.
+Respecte le CLAUDE.md (plan validé, glossaire, pas de commentaire qui raconte, leçons
+dans `lessons.md`). Avant de rendre la main, dans `frontend/` :
+`npm run lint:check ; npm run typecheck ; npm test ; npm run build`,
+puis `python scripts/check_file_sizes.py` à la racine, tout au vert.

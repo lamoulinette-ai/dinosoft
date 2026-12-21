@@ -2,11 +2,15 @@
 
 Serveur Python de Dinosoft : recette, pilote machine, calculs d'usinage, API et IA.
 
-```bash
-uv sync
-uv run dinosoft          # API sur http://localhost:8000 (documentation : /docs)
-uv run pytest            # tests (aucune machine requise : faux contrôleur FluidNC)
+```powershell
+uv sync ; uv run dinosoft
 ```
+
+L'API répond sur http://localhost:8000 (documentation interactive : `/docs`).
+Les tests (`uv run pytest`) n'exigent aucune machine : ils utilisent un faux contrôleur
+FluidNC. Les paramètres d'usinage par défaut sont dans `src/dinosoft/cam/data/machining.yaml`,
+les matériaux dans `src/dinosoft/materials/data/materials.yaml` (valeurs de départ, à
+valider sur la machine).
 
 Variables d'environnement facultatives :
 

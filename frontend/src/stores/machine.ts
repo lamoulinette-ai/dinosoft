@@ -21,7 +21,7 @@ interface StatusLook {
   icon: string;
 }
 
-/** Mêmes couleurs et icônes partout dans l'application (jamais la couleur seule). */
+/** Couleur et icône associées à chaque état de la machine. */
 export const STATUS_LOOK: Record<MachineStatus, StatusLook> = {
   idle: { color: 'positive', icon: 'check_circle' },
   run: { color: 'info', icon: 'autorenew' },

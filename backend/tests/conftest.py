@@ -2,6 +2,7 @@ from pathlib import Path
 
 import pytest
 
+from dinosoft.cam.defaults import MachiningDefaults, load_machining_defaults
 from dinosoft.machine.profile import MachineProfile, profile_from_fluidnc_config
 from dinosoft.materials.library import MaterialLibrary, load_builtin_library
 from dinosoft.recipe.models import Stock, Tool
@@ -32,3 +33,8 @@ def flat_6mm() -> Tool:
 @pytest.fixture
 def pine_block() -> Stock:
     return Stock(x=200, y=100, z=20, material_id="wood.pine")
+
+
+@pytest.fixture
+def machining() -> MachiningDefaults:
+    return load_machining_defaults()

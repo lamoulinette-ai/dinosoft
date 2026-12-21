@@ -1,4 +1,4 @@
-"""Codes d'erreur stables, traduits par l'interface (jamais de texte localisé ici)."""
+"""Codes d'erreur stables, traduits par l'interface."""
 
 from enum import StrEnum
 

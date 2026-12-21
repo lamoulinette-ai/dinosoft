@@ -20,3 +20,11 @@ frontend/dist/
 .DS_Store
 Thumbs.db
 *.log
+
+# Notes de travail locales et fichiers à supprimer
+lessons.md
+_to_delete/
+
+# Claude Code : réglages personnels et journal d'audit
+.claude/settings.local.json
+.claude/logs/

@@ -1,0 +1,11 @@
+# Paramètres d'usinage par défaut de Dinosoft.
+spindle:
+  min_rpm: 6000
+  max_rpm: 24000
+  warmup_s: 3
+feeds:
+  plunge_ratio: 0.33
+facing:
+  stepover_ratio: 0.4
+  overhang_ratio: 0.5
+  safe_z_mm: 5.0

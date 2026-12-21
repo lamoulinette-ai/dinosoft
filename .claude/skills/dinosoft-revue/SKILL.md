@@ -24,6 +24,11 @@ Tu n'as pas participé à la production de ce que tu relis. Tu ne corriges pas :
    (≤ 4 options visibles, cibles ≥ 48 px, état machine visible).
 7. **Observabilité** — spans OpenTelemetry autour des opérations longues et machine.
 8. **Licences** — nouvelles dépendances compatibles GPL-3.0.
+9. **Standards du dépôt** — aucun commentaire qui raconte (mesure, historique,
+   justification : leur place est `lessons.md`) ; aucun code commenté ni TODO ;
+   500 lignes au plus par fichier ; aucun paramètre d'usinage en dur ; aucune couleur
+   en dur dans un composant ; vocabulaire conforme au glossaire ; lint **et** format
+   vérifiés.
 
 ## Format de sortie
 

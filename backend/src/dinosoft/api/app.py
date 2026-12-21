@@ -7,6 +7,7 @@ from pydantic import BaseModel
 from pydantic_ai import Agent
 
 from dinosoft import __version__
+from dinosoft.cam.defaults import load_machining_defaults
 from dinosoft.cam.facing import FacingRequest, facing_program
 from dinosoft.cam.feeds import CuttingParams, compute_cutting_params
 from dinosoft.errors import DinosoftError, ErrorParam
@@ -63,6 +64,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     app = FastAPI(title="Dinosoft", version=__version__)
     materials = load_builtin_library()
+    machining = load_machining_defaults()
 
     @app.exception_handler(DinosoftError)
     async def _dinosoft_error(_: Request, exc: DinosoftError) -> JSONResponse:
@@ -86,8 +88,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     @app.post("/api/cam/facing")
     def plan_facing(body: FacingPlanRequest) -> FacingPlan:
         material = materials.get(body.stock.material_id)
-        params = compute_cutting_params(material, body.tool, body.profile)
-        gcode = facing_program(body.stock, body.tool, body.facing, params)
+        params = compute_cutting_params(material, body.tool, body.profile, machining)
+        gcode = facing_program(body.stock, body.tool, body.facing, params, machining)
         return FacingPlan(params=params, gcode=gcode)
 
     FastAPIInstrumentor.instrument_app(app)

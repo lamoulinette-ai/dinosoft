@@ -79,9 +79,9 @@ def parse_status_report(
 
 
 class GrblFamilyDriver:
-    """Pilote « envoi puis acquittement », le plus sûr pour grbl et FluidNC.
+    """Pilote « envoi puis acquittement » pour grbl, grblHAL et FluidNC.
 
-    Les commandes temps réel (?, !, ~, Ctrl-X) passent hors file, comme le prévoit grbl.
+    Les commandes temps réel (?, !, ~, Ctrl-X) sont envoyées hors file.
     """
 
     def __init__(self, transport: Transport, timeout_s: float = 30.0) -> None:

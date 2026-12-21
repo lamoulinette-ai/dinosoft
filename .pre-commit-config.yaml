@@ -1,0 +1,80 @@
+default_install_hook_types: [pre-commit, commit-msg]
+default_stages: [pre-commit]
+
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: trailing-whitespace
+        exclude: \.md$
+      - id: end-of-file-fixer
+      - id: mixed-line-ending
+        args: [--fix=lf]
+      - id: check-yaml
+      - id: check-json
+      - id: check-toml
+      - id: check-merge-conflict
+      - id: check-added-large-files
+        args: [--maxkb=500]
+      - id: detect-private-key
+
+  - repo: https://github.com/gitleaks/gitleaks
+    rev: v8.30.1
+    hooks:
+      - id: gitleaks
+
+  - repo: https://github.com/compilerla/conventional-pre-commit
+    rev: v4.5.0
+    hooks:
+      - id: conventional-pre-commit
+        stages: [commit-msg]
+
+  - repo: local
+    hooks:
+      - id: ruff-check
+        name: ruff check
+        entry: uv run --project backend --quiet ruff check --fix
+        language: system
+        types: [python]
+      - id: ruff-format
+        name: ruff format
+        entry: uv run --project backend --quiet ruff format
+        language: system
+        types: [python]
+      - id: mypy-backend
+        name: mypy (serveur)
+        entry: uv run --directory backend --quiet mypy
+        language: system
+        files: ^backend/
+        types: [python]
+        pass_filenames: false
+      - id: mypy-harness
+        name: mypy (harnais)
+        entry: uv run --project backend --quiet python scripts/run_harness_mypy.py
+        language: system
+        files: ^(\.claude/hooks/|scripts/)
+        types: [python]
+        pass_filenames: false
+      - id: frontend-lint
+        name: prettier + eslint (interface)
+        entry: npm --prefix frontend run --silent lint:check
+        language: system
+        files: ^frontend/
+        pass_filenames: false
+      - id: file-sizes
+        name: taille des fichiers (500 lignes)
+        entry: uv run --project backend --quiet python scripts/check_file_sizes.py
+        language: system
+        pass_filenames: false
+      - id: licenses-python
+        name: licences (serveur)
+        entry: uv run --project backend --quiet python scripts/check_licenses.py
+        language: system
+        files: ^backend/(uv\.lock|pyproject\.toml)$
+        pass_filenames: false
+      - id: licenses-npm
+        name: licences (interface)
+        entry: uv run --project backend --quiet python scripts/check_licenses.py --npm frontend
+        language: system
+        files: ^frontend/package(-lock)?\.json$
+        pass_filenames: false
