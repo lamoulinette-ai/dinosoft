@@ -36,11 +36,27 @@ class FacingDefaults(_Defaults):
     safe_z_mm: PositiveFloat
 
 
+class StockLimits(_Defaults):
+    """Bornes acceptées pour les dimensions du brut."""
+
+    min_dimension_mm: PositiveFloat
+
+
+class PartImportDefaults(_Defaults):
+    """Réglages de l'import des dessins de pièce."""
+
+    curve_tolerance_mm: PositiveFloat
+    min_margin_mm: Annotated[float, Field(ge=0.0)]
+    max_file_mb: PositiveFloat
+
+
 class MachiningDefaults(_Defaults):
     """Ensemble des paramètres d'usinage par défaut."""
 
     spindle: SpindleDefaults
     feeds: FeedDefaults
+    stock_limits: StockLimits
+    part_import: PartImportDefaults
     facing: FacingDefaults
 
 

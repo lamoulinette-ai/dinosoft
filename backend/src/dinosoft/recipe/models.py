@@ -3,6 +3,7 @@
 Unités : millimètres, mm/min, tr/min.
 """
 
+from datetime import datetime
 from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, PositiveFloat, PositiveInt
@@ -43,12 +44,54 @@ class WorkZero(_Model):
     z: Literal["top", "bottom"] = "top"
 
 
+class Point(_Model):
+    """Point du plan, en millimètres."""
+
+    x: float
+    y: float
+
+
+class Polyline(_Model):
+    """Suite de points ; fermée si le dernier point rejoint le premier."""
+
+    points: list[Point] = Field(min_length=2)
+    closed: bool
+
+
+class BoundingBox(_Model):
+    """Boîte englobante alignée sur les axes, en millimètres."""
+
+    min_x: float
+    min_y: float
+    max_x: float
+    max_y: float
+
+
+class PartGeometry(_Model):
+    """Contours 2D d'une pièce importée, en millimètres."""
+
+    polylines: list[Polyline] = Field(min_length=1)
+    bounding_box: BoundingBox
+    source_unit: Literal["mm", "cm", "in", "px"]
+
+
+class PartPlacement(_Model):
+    """Position du coin avant gauche de la pièce par rapport à celui du brut."""
+
+    offset_x_mm: float
+    offset_y_mm: float
+    rotation_deg: Literal[0, 90, 180, 270] = 0
+    margin_mm: float | None = Field(default=None, ge=0.0)
+
+
 class PartSource(_Model):
     """La pièce à réaliser : fichier importé ou gabarit dessiné dans Dinosoft."""
 
     format: Literal["step", "stl", "obj", "3mf", "svg", "dxf", "template"]
     path: str | None = None
+    file_name: str | None = None
     template: dict[str, object] | None = None
+    placement: PartPlacement | None = None
 
 
 class PreparationStep(_Model):
@@ -72,6 +115,21 @@ class FinishingStep(_Model):
 
     tool_id: str
     quality: Ratio = 0.7
+
+
+class RecipeDraft(_Model):
+    """Données nécessaires pour créer une recette brouillon."""
+
+    name: str = Field(min_length=1, max_length=120)
+    machine_profile_id: str
+
+
+class RecipeSummary(_Model):
+    """Recette dans une liste."""
+
+    id: str
+    name: str
+    updated_at: datetime
 
 
 class Recipe(_Model):

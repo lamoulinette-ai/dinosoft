@@ -10,17 +10,26 @@
   },
   "steps": {
     "rail": "Étapes de l'usinage",
-    "stock": { "label": "Brut", "hint": "Décrire la matière de départ et la pièce à réaliser." },
+    "stock": {
+      "label": "Brut",
+      "hint": "Décrire la matière de départ et la pièce à réaliser."
+    },
     "preparation": {
       "label": "Préparation",
       "hint": "Surfacer, équerrer et choisir la fixation du brut."
     },
-    "milling": { "label": "Fraisage", "hint": "Ébaucher la pièce en laissant une surépaisseur." },
+    "milling": {
+      "label": "Fraisage",
+      "hint": "Ébaucher la pièce en laissant une surépaisseur."
+    },
     "finishing": {
       "label": "Finition",
       "hint": "Passer les trajectoires de finition et les contours."
     },
-    "final": { "label": "Final", "hint": "Vérifier, contrôler le point zéro, puis lancer." }
+    "final": {
+      "label": "Final",
+      "hint": "Vérifier, contrôler le point zéro, puis lancer."
+    }
   },
   "workflow": {
     "previous": "Étape précédente",
@@ -54,8 +63,15 @@
     }
   },
   "materials": {
-    "wood": { "pine": "Pin", "oak": "Chêne", "beech": "Hêtre" },
-    "panel": { "mdf": "MDF", "plywood": "Contreplaqué" }
+    "wood": {
+      "pine": "Pin",
+      "oak": "Chêne",
+      "beech": "Hêtre"
+    },
+    "panel": {
+      "mdf": "MDF",
+      "plywood": "Contreplaqué"
+    }
   },
   "errors": {
     "machine": {
@@ -64,11 +80,28 @@
       "timeout": "La machine ne répond pas.",
       "rejected": "La machine a refusé une commande."
     },
-    "profile": { "invalid": "Le fichier de configuration de la machine est incomplet ({field})." },
-    "material": { "unknown": "Matériau inconnu." },
+    "profile": {
+      "invalid": "Le fichier de configuration de la machine est incomplet ({field}).",
+      "not_found": "Profil de machine introuvable."
+    },
+    "material": {
+      "unknown": "Matériau inconnu."
+    },
     "cam": {
       "stock_too_small": "Le brut est trop petit pour cet outil.",
       "depth_invalid": "La profondeur demandée dépasse l'épaisseur du brut."
+    },
+    "recipe": {
+      "not_found": "Recette introuvable."
+    },
+    "stock": {
+      "exceeds_travel": "Le brut dépasse la course {axis} de la machine de {excess_mm} mm."
+    },
+    "part": {
+      "unsupported_format": "Format non pris en charge ({extension}) : utilisez un fichier SVG ou DXF.",
+      "unreadable": "Le fichier de la pièce est illisible ou endommagé.",
+      "empty": "Le fichier ne contient aucun contour utilisable.",
+      "exceeds_stock": "La pièce dépasse du brut de {excess_mm} mm en {axis}, marge comprise."
     }
   },
   "notFound": {

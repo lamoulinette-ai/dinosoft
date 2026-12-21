@@ -10,7 +10,10 @@
   },
   "steps": {
     "rail": "Machining steps",
-    "stock": { "label": "Stock", "hint": "Describe the raw material and the part to make." },
+    "stock": {
+      "label": "Stock",
+      "hint": "Describe the raw material and the part to make."
+    },
     "preparation": {
       "label": "Preparation",
       "hint": "Face, square and choose how the stock is held."
@@ -19,8 +22,14 @@
       "label": "Milling",
       "hint": "Rough out the part, leaving material for finishing."
     },
-    "finishing": { "label": "Finishing", "hint": "Run the finishing toolpaths and contours." },
-    "final": { "label": "Final", "hint": "Check everything, verify the zero point, then start." }
+    "finishing": {
+      "label": "Finishing",
+      "hint": "Run the finishing toolpaths and contours."
+    },
+    "final": {
+      "label": "Final",
+      "hint": "Check everything, verify the zero point, then start."
+    }
   },
   "workflow": {
     "previous": "Previous step",
@@ -54,8 +63,15 @@
     }
   },
   "materials": {
-    "wood": { "pine": "Pine", "oak": "Oak", "beech": "Beech" },
-    "panel": { "mdf": "MDF", "plywood": "Plywood" }
+    "wood": {
+      "pine": "Pine",
+      "oak": "Oak",
+      "beech": "Beech"
+    },
+    "panel": {
+      "mdf": "MDF",
+      "plywood": "Plywood"
+    }
   },
   "errors": {
     "machine": {
@@ -64,11 +80,28 @@
       "timeout": "The machine is not responding.",
       "rejected": "The machine rejected a command."
     },
-    "profile": { "invalid": "The machine configuration file is incomplete ({field})." },
-    "material": { "unknown": "Unknown material." },
+    "profile": {
+      "invalid": "The machine configuration file is incomplete ({field}).",
+      "not_found": "Machine profile not found."
+    },
+    "material": {
+      "unknown": "Unknown material."
+    },
     "cam": {
       "stock_too_small": "The stock is too small for this tool.",
       "depth_invalid": "The requested depth exceeds the stock thickness."
+    },
+    "recipe": {
+      "not_found": "Recipe not found."
+    },
+    "stock": {
+      "exceeds_travel": "The stock exceeds the machine's {axis} travel by {excess_mm} mm."
+    },
+    "part": {
+      "unsupported_format": "Unsupported format ({extension}): use an SVG or DXF file.",
+      "unreadable": "The part file is unreadable or damaged.",
+      "empty": "The file contains no usable contour.",
+      "exceeds_stock": "The part extends {excess_mm} mm beyond the stock in {axis}, margin included."
     }
   },
   "notFound": {
