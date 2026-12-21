@@ -9,8 +9,11 @@
 .PARAMETER Path
     Dossiers ou fichiers à livrer. Sans valeur, tous les changements en cours sont livrés ;
     avec une valeur, les autres changements restent en attente d'une livraison suivante.
+.PARAMETER Attendre
+    Suit les vérifications de la pull request, attend sa fusion puis lance synchro.ps1 :
+    le dossier est à jour à la fin de la commande.
 .EXAMPLE
-    .\scripts\livrer.ps1 "feat(recipe): modèles du brut"
+    .\scripts\livrer.ps1 "feat(recipe): modèles du brut" -Attendre
 .EXAMPLE
     .\scripts\livrer.ps1 "feat(part): import SVG et DXF" backend
 #>
@@ -20,7 +23,9 @@ param(
     [string]$Message,
 
     [Parameter(Position = 1)]
-    [string[]]$Path = @()
+    [string[]]$Path = @(),
+
+    [switch]$Attendre
 )
 
 $ErrorActionPreference = 'Stop'
@@ -29,6 +34,8 @@ Set-Location -LiteralPath (Split-Path -Parent $PSScriptRoot)
 
 $ConventionalPattern = '^(feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert)(\(([a-z0-9-]+)\))?!?: .+'
 $MaxSlugLength = 40
+$MergePollSeconds = 10
+$MergeTimeoutSeconds = 600
 
 function Invoke-Native {
     param([Parameter(Mandatory = $true)][string]$Exe, [string[]]$Arguments = @())
@@ -104,5 +111,24 @@ if ($LASTEXITCODE -ne 0) {
     Write-Warning 'Fusion automatique non activée : cochez « Allow auto-merge » (Settings > General), puis fusionnez depuis la page de la pull request.'
 }
 Invoke-Native git @('switch', 'main')
-Write-Host 'Pull request ouverte. Elle se fusionnera seule quand les vérifications passeront.'
-Write-Host 'Avant de reprendre le travail : .\scripts\synchro.ps1'
+if (-not $Attendre) {
+    Write-Host 'Pull request ouverte. Elle se fusionnera seule quand les vérifications passeront.'
+    Write-Host 'Avant de reprendre le travail : .\scripts\synchro.ps1'
+    return
+}
+
+Write-Host 'Suivi des vérifications…'
+Start-Sleep -Seconds $MergePollSeconds
+& gh pr checks $branch --watch --fail-fast
+if ($LASTEXITCODE -ne 0) {
+    throw "Vérifications en échec : voir « gh pr checks $branch » ou la page de la pull request."
+}
+$deadline = (Get-Date).AddSeconds($MergeTimeoutSeconds)
+while ((Get-NativeOutput gh @('pr', 'view', $branch, '--json', 'state', '--jq', '.state')) -ne 'MERGED') {
+    if ((Get-Date) -gt $deadline) {
+        throw 'La pull request n''est pas fusionnée : vérifiez la fusion automatique sur sa page.'
+    }
+    Start-Sleep -Seconds $MergePollSeconds
+}
+Write-Host 'Pull request fusionnée.'
+& (Join-Path $PSScriptRoot 'synchro.ps1')

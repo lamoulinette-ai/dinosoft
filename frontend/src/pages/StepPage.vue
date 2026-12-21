@@ -100,14 +100,14 @@ function pageStyle(offset: number, height: number): Record<string, string> {
 .step-page__panel {
   width: 400px;
   flex-shrink: 0;
-  gap: 16px;
-  padding: 16px;
+  gap: 12px;
+  padding: 12px 16px;
   overflow-y: auto;
 }
 .step-page__title {
   font-size: var(--ds-font-title);
   font-weight: 500;
-  line-height: 1.3;
+  line-height: 1.2;
 }
 .step-page__hint {
   font-size: var(--ds-font-body);
@@ -120,7 +120,7 @@ function pageStyle(offset: number, height: number): Record<string, string> {
   background: var(--ds-surface-2);
 }
 .step-page__expert :deep(.q-item) {
-  min-height: 56px;
+  min-height: 48px;
 }
 .step-page__expert :deep(.q-item__label--caption) {
   font-size: var(--ds-font-small);

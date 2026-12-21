@@ -122,7 +122,7 @@ function replace(): void {
   font-weight: 500;
 }
 .part-import__drop :deep(.q-field__control) {
-  min-height: 60px;
+  min-height: 56px;
 }
 .part-import__card {
   border: 1px solid var(--ds-border);
