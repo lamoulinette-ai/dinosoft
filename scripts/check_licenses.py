@@ -76,6 +76,7 @@ def npm_packages(frontend: Path) -> list[Package]:
         cwd=frontend,
         capture_output=True,
         text=True,
+        encoding="utf-8",
         check=False,
         shell=sys.platform == "win32",
     )

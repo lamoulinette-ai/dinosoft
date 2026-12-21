@@ -6,13 +6,21 @@
     s'exécute), pousse, ouvre la pull request et active la fusion automatique en squash.
     La pull request se fusionne seule quand les vérifications passent ; le script revient
     sur main sans attendre. Nécessite GitHub CLI (gh) connecté.
+.PARAMETER Path
+    Dossiers ou fichiers à livrer. Sans valeur, tous les changements en cours sont livrés ;
+    avec une valeur, les autres changements restent en attente d'une livraison suivante.
 .EXAMPLE
     .\scripts\livrer.ps1 "feat(recipe): modèles du brut"
+.EXAMPLE
+    .\scripts\livrer.ps1 "feat(part): import SVG et DXF" backend
 #>
 [CmdletBinding()]
 param(
     [Parameter(Mandatory = $true, Position = 0)]
-    [string]$Message
+    [string]$Message,
+
+    [Parameter(Position = 1)]
+    [string[]]$Path = @()
 )
 
 $ErrorActionPreference = 'Stop'
@@ -66,7 +74,8 @@ if (-not (Get-Command gh -ErrorAction SilentlyContinue)) {
 if ((Get-NativeOutput git @('branch', '--show-current')) -ne 'main') {
     throw 'Lancez ce script depuis la branche main (.\scripts\synchro.ps1).'
 }
-if (-not (Get-NativeOutput git @('status', '--porcelain'))) {
+$pathspec = @('--') + $(if ($Path.Count -gt 0) { $Path } else { @('.') })
+if (-not (Get-NativeOutput git (@('status', '--porcelain') + $pathspec))) {
     throw 'Rien à livrer : aucun changement en cours.'
 }
 Invoke-Native git @('fetch', '--quiet', 'origin', 'main')
@@ -79,7 +88,7 @@ if (Get-NativeOutput git @('branch', '--list', $branch)) {
 
 Write-Host "Branche : $branch"
 Invoke-Native git @('switch', '--create', $branch)
-Invoke-Native git @('add', '--all')
+Invoke-Native git (@('add', '--all') + $pathspec)
 & git commit --message $Message
 if ($LASTEXITCODE -ne 0) {
     Invoke-Native git @('switch', 'main')

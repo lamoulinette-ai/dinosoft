@@ -17,8 +17,10 @@
   },
   "dependencies": {
     "@quasar/extras": "^2.1.0",
+    "@tresjs/core": "^5.13.0",
     "pinia": "^4.0.2",
     "quasar": "^2.36.0",
+    "three": "^0.188.0",
     "vue": "^3.5.22",
     "vue-i18n": "^11.3.0",
     "vue-router": "^5.0.6"
@@ -29,6 +31,8 @@
     "@intlify/unplugin-vue-i18n": "^11.0.0",
     "@quasar/app-vite": "^3.10.4",
     "@types/node": "^26.6.12",
+    "@types/three": "^0.188.0",
+    "@vitejs/plugin-vue": "^6.1.2",
     "@vue/eslint-config-prettier": "^10.2.0",
     "@vue/eslint-config-typescript": "^14.7.0",
     "@vue/test-utils": "^2.6.0",

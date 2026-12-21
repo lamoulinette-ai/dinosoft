@@ -1,7 +1,8 @@
 {
   "app": {
     "title": "Dinosoft",
-    "tagline": "Prepare and run a milling job in five steps"
+    "tagline": "Prepare and run a milling job in five steps",
+    "logo": "Dinosoft logo"
   },
   "language": {
     "label": "Language",
@@ -33,19 +34,42 @@
   },
   "workflow": {
     "previous": "Previous step",
-    "next": "Next step",
-    "validate": "Validate step",
     "validated": "Step validated",
-    "locked": "Validate the previous steps first"
+    "locked": "Validate the previous steps first",
+    "validateContinue": "Validate and continue",
+    "reasonDimensions": "Enter the stock dimensions.",
+    "reasonFix": "Fix the highlighted values to continue.",
+    "reasonReading": "Reading the drawing…",
+    "reasonStarting": "Preparing the recipe…",
+    "reasonServer": "The server must respond to continue."
   },
   "viewport": {
     "label": "3D view",
-    "placeholder": "The 3D view of the stock, the part and the toolpaths will appear here."
+    "placeholder": "The 3D view of the stock, the part and the toolpaths will appear here.",
+    "camera": "Viewpoint",
+    "cameraTop": "Top",
+    "cameraFront": "Front",
+    "camera34": "3/4",
+    "fit": "Fit",
+    "bed": "Bed {x} × {y} mm",
+    "emptyHint": "Enter the stock dimensions to see it here.",
+    "computing": "Computing the contour…",
+    "dimension": "{value} mm",
+    "excess": "+{excess_mm} mm",
+    "summary": "{material} stock {x} × {y} × {z} mm",
+    "summaryEmpty": "No stock described yet.",
+    "summaryExceeds": "exceeds the {axis} travel by {excess_mm} mm",
+    "summaryReading": "part drawing being read",
+    "summaryPart": "{x} × {y} mm part centred",
+    "summaryPartPlaced": "{x} × {y} mm part at the chosen position",
+    "summaryZeroCorner": "zero point at the front-left corner",
+    "summaryZeroCenter": "zero point at the centre"
   },
   "options": {
     "title": "Settings",
     "expert": "Expert mode",
-    "expertHint": "Advanced parameters, for supervisors."
+    "expertHint": "Advanced parameters, for supervisors.",
+    "expertStockHint": "Name, position, rotation, margin"
   },
   "machine": {
     "label": "Machine",
@@ -60,7 +84,9 @@
       "check": "Check mode",
       "sleep": "Sleeping",
       "disconnected": "Disconnected"
-    }
+    },
+    "exampleProfile": "Example profile",
+    "exampleProfileHint": "No real machine has been imported yet: travels are those of an example machine."
   },
   "materials": {
     "wood": {
@@ -103,11 +129,59 @@
       "unsupported_format": "Unsupported format ({extension}): use an SVG or DXF file.",
       "unreadable": "The part file is unreadable or damaged.",
       "empty": "The file contains no usable contour.",
-      "exceeds_stock": "The part extends {excess_mm} mm beyond the stock in {axis}, margin included."
+      "exceeds_stock": "The part extends {excess_mm} mm beyond the stock in {axis}, margin included.",
+      "too_large": "File too large: {max_mb} MB maximum."
+    },
+    "server": {
+      "unreachable": "The Dinosoft server is not responding: check that it is running.",
+      "failed": "The server ran into a problem. Try again."
     }
   },
   "notFound": {
     "title": "Page not found",
     "back": "Back to home"
+  },
+  "theme": {
+    "label": "Display theme: {mode}. Tap to change.",
+    "auto": "automatic (follows the system)",
+    "light": "light",
+    "dark": "dark"
+  },
+  "stock": {
+    "material": "Material",
+    "dimensions": "Stock dimensions",
+    "length": "Length (X)",
+    "width": "Width (Y)",
+    "thickness": "Thickness (Z)",
+    "unit": "mm",
+    "max": "(max {x} × {y} mm)",
+    "zero": "Zero point (top of stock)",
+    "zeroCorner": "Front-left corner",
+    "zeroCenter": "Centre",
+    "part": "Part to make",
+    "importPart": "Import a drawing (SVG or DXF)",
+    "replace": "Replace",
+    "partCentred": "{x} × {y} mm · centred on the stock",
+    "partPlaced": "{x} × {y} mm · chosen position",
+    "partSize": "{x} × {y} mm",
+    "reading": "Reading the drawing…",
+    "dismissError": "Dismiss",
+    "helpMaterial": "Help on material",
+    "helpMaterialText": "The material sets the cutting speeds and the depth of each pass.",
+    "helpZero": "Help on zero point",
+    "helpZeroText": "The zero point is the spot on top of the stock where you will place the bit tip before starting the job.",
+    "recipeName": "Recipe name",
+    "offsetX": "X offset",
+    "offsetY": "Y offset",
+    "rotation": "Rotation",
+    "rotationValue": "{deg}°",
+    "margin": "Minimum margin",
+    "marginAuto": "Auto",
+    "recentre": "Centre the part",
+    "placementNeedsPart": "Import a drawing first to adjust its placement.",
+    "placementNeedsStock": "Placement can be adjusted once the stock is saved with “Validate and continue”."
+  },
+  "recipe": {
+    "defaultName": "Recipe of {date}"
   }
 }

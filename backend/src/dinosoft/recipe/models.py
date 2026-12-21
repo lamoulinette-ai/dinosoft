@@ -84,6 +84,9 @@ class PartPlacement(_Model):
     margin_mm: float | None = Field(default=None, ge=0.0)
 
 
+type PartFileFormat = Literal["svg", "dxf"]
+
+
 class PartSource(_Model):
     """La pièce à réaliser : fichier importé ou gabarit dessiné dans Dinosoft."""
 
@@ -92,6 +95,19 @@ class PartSource(_Model):
     file_name: str | None = None
     template: dict[str, object] | None = None
     placement: PartPlacement | None = None
+
+
+class PartView(_Model):
+    """Pièce importée telle que l'interface l'affiche."""
+
+    file_name: str
+    format: PartFileFormat
+    geometry: PartGeometry
+    """Géométrie ramenée à l'origine, sans rotation."""
+    placement: PartPlacement | None
+    """Placement choisi ; ``None`` : pièce centrée automatiquement."""
+    effective_placement: PartPlacement | None
+    """Placement appliqué (choisi ou centré) ; ``None`` tant que la recette n'a pas de brut."""
 
 
 class PreparationStep(_Model):

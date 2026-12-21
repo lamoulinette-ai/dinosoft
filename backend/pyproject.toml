@@ -18,6 +18,9 @@ dependencies = [
     "opentelemetry-exporter-otlp-proto-http>=1.27",
     "opentelemetry-instrumentation-fastapi>=0.48b0",
     "platformdirs>=4.3",
+    "ezdxf>=1.4.5",
+    "svgelements>=1.9.6",
+    "python-multipart>=0.0.37",
 ]
 
 [dependency-groups]
@@ -81,6 +84,10 @@ packages = ["dinosoft"]
 # Bibliothèques sans annotations de type.
 [[tool.mypy.overrides]]
 module = ["opencamlib.*", "OCP.*", "build123d.*", "cv2.*"]
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+module = ["svgelements"]
 ignore_missing_imports = true
 
 # --- pytest -------------------------------------------------------------
