@@ -146,6 +146,48 @@ body {
   color: var(--ds-text);
 }
 
+/* Écrans peu hauts (portable, tablette avec barre du navigateur) : étape sans défilement. */
+@media (max-height: 760px) {
+  .ds-field.q-field--outlined .q-field__control,
+  .ds-field .q-field__marginal {
+    height: 48px;
+    min-height: 48px;
+  }
+  .ds-field .q-field__native {
+    min-height: 48px;
+  }
+  .stock-form__zero .q-btn {
+    min-height: 48px;
+    padding-top: 0;
+    padding-bottom: 0;
+  }
+  .step-rail {
+    min-height: 52px !important;
+  }
+  .app-footer__bar {
+    min-height: 56px !important;
+  }
+  .step-page__hint,
+  .step-page__expert .q-item__label--caption {
+    display: none;
+  }
+  .step-page__panel,
+  .stock-form {
+    gap: 8px !important;
+  }
+  .step-page__title {
+    font-size: 20px !important;
+  }
+  .step-page__panel {
+    padding-top: 8px !important;
+    padding-bottom: 8px !important;
+  }
+  .stock-form [role='alert'] {
+    font-size: 14px;
+    line-height: 1.3;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   * {
     animation: none !important;

@@ -95,7 +95,6 @@ onBeforeUnmount(() => recipe.cancelScheduledSave());
         <q-btn
           unelevated
           no-caps
-          size="lg"
           color="primary"
           icon-right="arrow_forward"
           class="app-footer__next"
@@ -154,8 +153,10 @@ onBeforeUnmount(() => recipe.cancelScheduledSave());
   color: var(--ds-error-text);
 }
 .app-footer__next {
-  min-height: 52px;
+  min-height: 48px;
+  padding: 0 20px;
   font-size: var(--ds-font-body);
+  font-weight: 500;
 }
 .app-footer__next--off.disabled {
   opacity: 1 !important;
