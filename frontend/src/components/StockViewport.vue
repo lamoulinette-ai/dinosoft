@@ -5,8 +5,10 @@ import { useI18n } from 'vue-i18n';
 
 import { useMachineStore } from '@/stores/machine';
 import { useRecipeStore } from '@/stores/recipe';
-import { formatMm } from '@/utils/format';
+import { formatExcessMm, formatMm } from '@/utils/format';
 import type { SceneLabels } from '@/viewport/objects';
+import PartImport from '@/components/PartImport.vue';
+import { isPartFile } from '@/utils/partFiles';
 import { VIEWPORT_PALETTE } from '@/viewport/palette';
 import {
   buildSceneModel,
@@ -26,6 +28,34 @@ const { activeProfile } = storeToRefs(useMachineStore());
 const view = ref<CameraView>('iso');
 const framing = ref<Framing>('bed');
 const resetToken = ref(0);
+const dragging = ref(false);
+
+const canDrop = computed(() => recipe.recipeId !== null && !recipe.partBusy);
+const showDropFrame = computed(() => canDrop.value && recipe.part === null);
+
+function carriesFiles(event: DragEvent): boolean {
+  return Array.from(event.dataTransfer?.types ?? []).includes('Files');
+}
+
+function onDragOver(event: DragEvent): void {
+  if (!canDrop.value || !carriesFiles(event)) return;
+  event.preventDefault();
+  if (event.dataTransfer) event.dataTransfer.dropEffect = 'copy';
+  dragging.value = true;
+}
+
+function onDragLeave(): void {
+  dragging.value = false;
+}
+
+async function onDrop(event: DragEvent): Promise<void> {
+  dragging.value = false;
+  const file = event.dataTransfer?.files[0];
+  if (!canDrop.value || !file) return;
+  event.preventDefault();
+  if (isPartFile(file.name)) await recipe.importPart(file);
+  else recipe.rejectFile(file.name);
+}
 
 const CAMERAS: {
   view: CameraView;
@@ -37,6 +67,7 @@ const CAMERAS: {
 ];
 
 const mm = (value: number): string => formatMm(value, locale.value);
+const excessMm = (value: number): string => formatExcessMm(value, locale.value);
 
 const overflow = computed<Overflow | null>(() => {
   const error = recipe.stockError;
@@ -64,7 +95,7 @@ const labels = computed<SceneLabels>(() => {
     length: stock ? t('viewport.dimension', { value: mm(stock.max.x - stock.min.x) }) : null,
     width: stock ? t('viewport.dimension', { value: mm(stock.max.y - stock.min.y) }) : null,
     excess: overflow.value
-      ? t('viewport.excess', { excess_mm: mm(overflow.value.excessMm) })
+      ? t('viewport.excess', { excess_mm: excessMm(overflow.value.excessMm) })
       : null,
   };
 });
@@ -81,6 +112,7 @@ const summary = computed(() => {
     zero: recipe.zero,
     reading: recipe.importing,
     format: mm,
+    formatExcess: excessMm,
   });
   const text = items.map((item) => t(item.key, item.params)).join(', ');
   return text.endsWith('.') ? text : `${text}.`;
@@ -131,7 +163,12 @@ function fit(): void {
       />
     </div>
 
-    <div class="stock-viewport__stage col relative-position">
+    <div
+      class="stock-viewport__stage col relative-position"
+      @dragover="onDragOver"
+      @dragleave="onDragLeave"
+      @drop="onDrop"
+    >
       <div class="stock-viewport__image" role="img" :aria-label="summary">
         <StockCanvas
           v-if="hasScene"
@@ -142,6 +179,12 @@ function fit(): void {
           :reset-token="resetToken"
         />
       </div>
+      <div
+        v-if="showDropFrame || dragging"
+        aria-hidden="true"
+        class="stock-viewport__drop-frame"
+        :class="{ 'stock-viewport__drop-frame--active': dragging }"
+      />
       <p v-if="hasScene" class="stock-viewport__orbit-hint absolute-bottom-right q-ma-none">
         {{ t('viewport.orbitHint') }}
       </p>
@@ -158,11 +201,23 @@ function fit(): void {
       </div>
     </div>
 
+    <PartImport />
     <p class="stock-viewport__summary q-ma-none">{{ summary }}</p>
   </section>
 </template>
 
 <style scoped>
+.stock-viewport__drop-frame {
+  position: absolute;
+  inset: 12px;
+  border: 2px dashed v-bind('VIEWPORT_PALETTE.dropFrame');
+  border-radius: var(--ds-radius);
+  pointer-events: none;
+}
+.stock-viewport__drop-frame--active {
+  border-color: v-bind('VIEWPORT_PALETTE.dropFrameActive');
+  background: v-bind('VIEWPORT_PALETTE.dropFrameFill');
+}
 .stock-viewport__orbit-hint {
   padding: 6px 10px;
   font-size: var(--ds-font-small);

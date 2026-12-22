@@ -124,38 +124,49 @@ export function rotatedSize(geometry: PartGeometry, rotation: Rotation): Size2 {
   return rotation === 90 || rotation === 270 ? { x: depth, y: width } : { x: width, y: depth };
 }
 
-/** Placement qui centre la pièce, sans rotation, sur un brut. */
-export function centeredPlacement(geometry: PartGeometry, stock: Size2): PartPlacement {
-  const size = rotatedSize(geometry, 0);
+/** Placement qui tourne la pièce en gardant le centre de sa boîte englobante au même endroit. */
+export function turnAroundCentre(
+  geometry: PartGeometry,
+  placement: PartPlacement,
+  rotation: Rotation,
+): PartPlacement {
+  const before = rotatedSize(geometry, placement.rotation_deg);
+  const after = rotatedSize(geometry, rotation);
   return {
-    offset_x_mm: (stock.x - size.x) / 2,
-    offset_y_mm: (stock.y - size.y) / 2,
-    rotation_deg: 0,
-    margin_mm: null,
+    ...placement,
+    offset_x_mm: placement.offset_x_mm + (before.x - after.x) / 2,
+    offset_y_mm: placement.offset_y_mm + (before.y - after.y) / 2,
+    rotation_deg: rotation,
   };
 }
 
-/** Placement à afficher : centrage sur le brut saisi si aucun n'est choisi, sinon celui du serveur. */
-export function displayedPlacement(part: PartView, stock: Size2 | null): PartPlacement | null {
-  if (part.placement === null) return stock ? centeredPlacement(part.geometry, stock) : null;
-  return part.effective_placement ?? part.placement;
+/** Coin avant gauche de la boîte englobante de la pièce après rotation. */
+function rotatedBoxMin(geometry: PartGeometry, rotation: Rotation): Point {
+  const box = geometry.bounding_box;
+  let minX = Infinity;
+  let minY = Infinity;
+  for (const x of [box.min_x, box.max_x]) {
+    for (const y of [box.min_y, box.max_y]) {
+      const corner = rotatePoint({ x, y }, rotation);
+      minX = Math.min(minX, corner.x);
+      minY = Math.min(minY, corner.y);
+    }
+  }
+  return { x: minX, y: minY };
 }
 
 /** Contours de la pièce tournés puis posés selon le placement, relatifs au coin avant gauche du brut. */
 export function placePolylines(geometry: PartGeometry, placement: PartPlacement): PlacedPolyline[] {
-  const rotated = geometry.polylines.map((polyline) => ({
+  const rotation = placement.rotation_deg;
+  const min = rotatedBoxMin(geometry, rotation);
+  const shiftX = placement.offset_x_mm - min.x;
+  const shiftY = placement.offset_y_mm - min.y;
+  return geometry.polylines.map((polyline) => ({
     closed: polyline.closed,
-    points: polyline.points.map((point) => rotatePoint(point, placement.rotation_deg)),
-  }));
-  const all = rotated.flatMap((polyline) => polyline.points);
-  const minX = Math.min(...all.map((p) => p.x));
-  const minY = Math.min(...all.map((p) => p.y));
-  return rotated.map((polyline) => ({
-    closed: polyline.closed,
-    points: polyline.points.map((p) => ({
-      x: p.x - minX + placement.offset_x_mm,
-      y: p.y - minY + placement.offset_y_mm,
-    })),
+    points: polyline.points.map((point) => {
+      const turned = rotatePoint(point, rotation);
+      return { x: turned.x + shiftX, y: turned.y + shiftY };
+    }),
   }));
 }
 
@@ -220,7 +231,7 @@ export function buildSceneModel(input: SceneInput): SceneModel {
     min: origin,
     max: { x: origin.x + input.stock.x, y: origin.y + input.stock.y, z: input.stock.z },
   };
-  const placement = input.part ? displayedPlacement(input.part, input.stock) : null;
+  const placement = input.part?.effective_placement ?? null;
   const contours =
     input.part && placement
       ? placePolylines(input.part.geometry, placement).map((polyline) => ({
@@ -232,7 +243,12 @@ export function buildSceneModel(input: SceneInput): SceneModel {
     bed,
     stock,
     contours,
-    partSize: input.part ? rotatedSize(input.part.geometry, placement?.rotation_deg ?? 0) : null,
+    partSize: input.part
+      ? rotatedSize(
+          input.part.geometry,
+          placement?.rotation_deg ?? input.part.placement?.rotation_deg ?? 0,
+        )
+      : null,
     placement,
     partCentred: input.part?.placement === null,
     zero: zeroPosition(stock, input.zero),
@@ -303,8 +319,7 @@ export const ORBIT_LIMITS = {
 
 /**
  * Direction vers la caméra pour un point de vue, ramenée dans les bornes de la rotation
- * libre. La vue de dessus est inclinée de `minPolar` vers l'avant : la verticale exacte
- * empêcherait de tourner autour de l'axe Z.
+ * libre : la vue de dessus est inclinée de `minPolar` vers l'avant.
  */
 export function orbitDirection(view: CameraView): Vec3 {
   const direction = VIEW_BASES[view].toCamera;
@@ -334,6 +349,7 @@ export function describeScene(
     zero: ZeroChoice;
     reading: boolean;
     format: (n: number) => string;
+    formatExcess: (n: number) => string;
   },
 ): SummaryItem[] {
   const { stock } = model;
@@ -353,7 +369,10 @@ export function describeScene(
   if (model.overflow) {
     items.push({
       key: 'viewport.summaryExceeds',
-      params: { axis: model.overflow.axis.toUpperCase(), excess_mm: f(model.overflow.excessMm) },
+      params: {
+        axis: model.overflow.axis.toUpperCase(),
+        excess_mm: options.formatExcess(model.overflow.excessMm),
+      },
     });
   }
   if (options.reading) {

@@ -80,7 +80,7 @@ export interface BoundingBox {
 export interface PartGeometry {
   polylines: Polyline[];
   bounding_box: BoundingBox;
-  source_unit: 'mm' | 'cm' | 'in' | 'px';
+  source_unit: string;
 }
 
 export type Rotation = 0 | 90 | 180 | 270;
@@ -131,6 +131,8 @@ export interface RecipeSummary {
   id: string;
   name: string;
   updated_at: string;
+  has_stock: boolean;
+  has_part: boolean;
 }
 
 export type ErrorParams = Record<string, string | number>;

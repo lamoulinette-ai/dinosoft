@@ -9,6 +9,7 @@ from dinosoft.api.app import create_app
 from dinosoft.api.part_routes import stored_geometry
 from dinosoft.cam.defaults import MachiningDefaults
 from dinosoft.errors import DinosoftError, ErrorCode
+from dinosoft.part.cache import GeometryCache
 from dinosoft.recipe.models import PartSource
 from dinosoft.settings import Settings
 from dinosoft.storage import PartFileStore
@@ -192,7 +193,7 @@ def test_unknown_recipe_and_missing_part_are_reported(client: TestClient, data_d
     assert _error(_upload(client, unknown, "a.svg", SVG_MM.encode()))["code"] == "recipe.not_found"
     assert _error(client.get(f"/api/recipes/{unknown}/part"))["code"] == "recipe.not_found"
     recipe_id = _new_recipe(client)
-    assert _error(_put_placement(client, recipe_id, None))["code"] == "part.empty"
+    assert _error(_put_placement(client, recipe_id, None))["code"] == "part.not_found"
 
     _upload(client, recipe_id, "plaque.svg", SVG_MM.encode())
     (data_dir / "parts" / f"{recipe_id}.svg").unlink()
@@ -211,7 +212,7 @@ def test_stored_geometry_refuses_unusable_sources(
     data_dir: Path, machining: MachiningDefaults, source: PartSource, code: ErrorCode
 ) -> None:
     with pytest.raises(DinosoftError) as caught:
-        stored_geometry(PartFileStore(data_dir), source, machining.part_import)
+        stored_geometry(PartFileStore(data_dir), GeometryCache(), source, machining.part_import)
     assert caught.value.code is code
 
 

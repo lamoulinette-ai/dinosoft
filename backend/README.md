@@ -10,7 +10,8 @@ L'API répond sur http://localhost:8000 (documentation interactive : `/docs`).
 Les tests (`uv run pytest`) n'exigent aucune machine : ils utilisent un faux contrôleur
 FluidNC. Les paramètres d'usinage par défaut sont dans `src/dinosoft/cam/data/machining.yaml`,
 les matériaux dans `src/dinosoft/materials/data/materials.yaml` (valeurs de départ, à
-valider sur la machine).
+valider sur la machine). La durée de conservation des brouillons vides est dans
+`src/dinosoft/storage/data/storage.yaml`.
 
 Variables d'environnement facultatives :
 

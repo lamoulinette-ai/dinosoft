@@ -4,7 +4,6 @@ import { useI18n } from 'vue-i18n';
 import { useRoute } from 'vue-router';
 
 import ExpertStockPanel from '@/components/ExpertStockPanel.vue';
-import PartImport from '@/components/PartImport.vue';
 import StockForm from '@/components/StockForm.vue';
 import StockViewport from '@/components/StockViewport.vue';
 import { useErrorText } from '@/composables/useErrorText';
@@ -40,13 +39,33 @@ function pageStyle(offset: number, height: number): Record<string, string> {
         <p class="step-page__hint ds-muted q-mt-xs q-mb-none">{{ t('steps.stock.hint') }}</p>
       </div>
 
-      <div v-if="recipe.generalError" role="alert" class="ds-error row no-wrap">
+      <div
+        v-if="recipe.generalError"
+        role="alert"
+        class="step-page__alert ds-error row no-wrap items-center"
+      >
         <q-icon name="error_outline" size="20px" class="q-mr-xs" />
-        <span>{{ errorText(recipe.generalError) }}</span>
+        <span class="col">{{ errorText(recipe.generalError) }}</span>
+        <q-btn
+          v-if="recipe.startFailed"
+          flat
+          no-caps
+          icon="refresh"
+          class="step-page__alert-btn step-page__retry"
+          :label="t('workflow.retry')"
+          :loading="recipe.starting"
+          @click="recipe.retryStart"
+        />
+        <q-btn
+          flat
+          no-caps
+          class="step-page__alert-btn step-page__dismiss"
+          :label="t('workflow.dismiss')"
+          @click="recipe.dismissGeneralError"
+        />
       </div>
 
       <StockForm />
-      <PartImport />
 
       <q-expansion-item
         class="step-page__expert"
@@ -111,6 +130,14 @@ function pageStyle(offset: number, height: number): Record<string, string> {
 }
 .step-page__hint {
   font-size: var(--ds-font-body);
+}
+.step-page__alert {
+  gap: 4px;
+}
+.step-page__alert-btn {
+  min-height: 48px;
+  min-width: 48px;
+  color: var(--ds-error-text);
 }
 .step-page__expert {
   margin-top: auto;

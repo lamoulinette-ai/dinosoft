@@ -1,6 +1,22 @@
 # Fiche de remise — Étape Brut (spec 001)
 
-Statut : **maquette validée le 21/12/2026**.
+Statut : **maquette validée le 21/12/2026** ; **révision validée le 22/12/2026** : la pièce
+passe dans la vue 3D (rangée « Piste 1 » du canevas), le panneau ne défile plus.
+
+## Révision du 22/12/2026 — pièce dans la vue 3D
+
+- Le bloc « Pièce à réaliser » quitte le panneau et devient une barre sous la vue 3D,
+  au-dessus du résumé textuel : libellé, icône fichier (ou indicateur de lecture), nom du
+  fichier, dimensions « {x} × {y} mm · centrée sur le brut », bouton « Remplacer » (48 px).
+- Sans pièce : la barre est un bouton en pointillés « Importer un dessin (SVG ou DXF) »
+  suivi de « ou déposez-le sur la vue » ; la vue 3D accepte le glisser-déposer d'un fichier
+  (cadre pointillé discret sur la vue tant qu'aucune pièce n'est importée, mis en évidence
+  pendant le survol d'un fichier).
+- Le panneau garde : titre, consigne, matière, dimensions, point zéro, mode Expert. Il
+  doit tenir sans défilement à 1280 × 800, en français et en anglais, erreur affichée.
+- Nouvelle clé i18n : `stock.orDrop` = « ou déposez-le sur la vue » / « or drop it on the view ».
+- Critère d'acceptation ajouté : 10. À 1280 × 800, le panneau ne défile pas (FR, EN, avec
+  et sans erreur) ; déposer un fichier SVG/DXF sur la vue lance l'import.
 Maquette : canevas « Dinosoft — maquette de l'étape Brut » (tablette paysage 1280 × 800 :
 logo, rempli FR, rempli EN, vide, erreur, import en cours, sombre, sombre en erreur).
 

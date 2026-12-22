@@ -5,13 +5,13 @@ from importlib import resources
 from typing import Annotated
 
 import yaml
-from pydantic import BaseModel, ConfigDict, Field, PositiveFloat
+from pydantic import BaseModel, ConfigDict, Field, PositiveFloat, PositiveInt
 
 Ratio = Annotated[float, Field(gt=0.0, le=1.0)]
 
 
 class _Defaults(BaseModel):
-    model_config = ConfigDict(frozen=True, extra="forbid")
+    model_config = ConfigDict(frozen=True, extra="forbid", allow_inf_nan=False)
 
 
 class SpindleDefaults(_Defaults):
@@ -48,6 +48,11 @@ class PartImportDefaults(_Defaults):
     curve_tolerance_mm: PositiveFloat
     min_margin_mm: Annotated[float, Field(ge=0.0)]
     max_file_mb: PositiveFloat
+    upload_overhead_kb: Annotated[float, Field(ge=0.0)]
+    """Marge ajoutée à ``max_file_mb`` pour l'enveloppe de l'envoi (formulaire multipart)."""
+    max_points: PositiveInt
+    max_file_name_chars: PositiveInt
+    """Longueur maximale du nom du fichier envoyé, en caractères Unicode."""
 
 
 class MachiningDefaults(_Defaults):

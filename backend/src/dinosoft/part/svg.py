@@ -5,7 +5,8 @@ from pathlib import Path
 
 import svgelements
 
-from dinosoft.part.geometry import SourceUnit, Vertex, flatten_curve
+from dinosoft.part.geometry import Vertex, flatten_curve
+from dinosoft.recipe.models import SourceUnit
 
 PIXELS_PER_INCH = 96.0
 _MM_PER_PIXEL = 25.4 / PIXELS_PER_INCH

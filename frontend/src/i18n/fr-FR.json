@@ -41,7 +41,9 @@
     "reasonFix": "Corrigez les valeurs signalées pour continuer.",
     "reasonReading": "Lecture du dessin en cours…",
     "reasonStarting": "Préparation de la recette…",
-    "reasonServer": "Le serveur doit répondre pour continuer."
+    "reasonServer": "Le serveur doit répondre pour continuer.",
+    "retry": "Réessayer",
+    "dismiss": "Fermer"
   },
   "viewport": {
     "label": "Vue 3D",
@@ -131,7 +133,10 @@
       "unreadable": "Le fichier de la pièce est illisible ou endommagé.",
       "empty": "Le fichier ne contient aucun contour utilisable.",
       "exceeds_stock": "La pièce dépasse du brut de {excess_mm} mm en {axis}, marge comprise.",
-      "too_large": "Fichier trop lourd : {max_mb} Mo au maximum."
+      "too_large": "Fichier trop lourd : {max_mb} Mo au maximum.",
+      "not_found": "Aucune pièce n'est importée pour cette recette.",
+      "too_complex": "Dessin trop détaillé : {max_points} points au maximum.",
+      "file_name_too_long": "Nom de fichier trop long : {max_chars} caractères au maximum. Renommez le fichier puis réessayez."
     },
     "server": {
       "unreachable": "Le serveur Dinosoft ne répond pas : vérifiez qu'il est lancé.",
@@ -180,7 +185,13 @@
     "marginAuto": "Auto",
     "recentre": "Recentrer la pièce",
     "placementNeedsPart": "Importez d'abord un dessin pour régler son placement.",
-    "placementNeedsStock": "Le placement se règle une fois le brut enregistré par « Valider et continuer »."
+    "placementNeedsStock": "Le placement se règle dès que les dimensions du brut sont enregistrées.",
+    "orDrop": "ou déposez-le sur la vue",
+    "removePart": "Retirer",
+    "partBroken": "Fichier illisible ou absent",
+    "partFileUnknown": "Dessin de la pièce",
+    "nameEmpty": "Donnez un nom à la recette.",
+    "nameRejected": "Nom refusé : de 1 à 120 caractères."
   },
   "recipe": {
     "defaultName": "Recette du {date}"

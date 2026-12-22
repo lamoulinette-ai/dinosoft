@@ -8,7 +8,7 @@ import HelpButton from '@/components/HelpButton.vue';
 import { useErrorText } from '@/composables/useErrorText';
 import { useMachineStore } from '@/stores/machine';
 import { useRecipeStore } from '@/stores/recipe';
-import { formatMm } from '@/utils/format';
+import { formatMm, parseDecimal } from '@/utils/format';
 import type { ZeroChoice } from '@/viewport/scene';
 
 const i18n = useI18n();
@@ -46,12 +46,6 @@ const zeroOptions = computed(() =>
     attrs: { 'aria-pressed': String(recipe.zero === value) },
   })),
 );
-
-function toNumber(value: string | number | null): number | null {
-  if (value === null || value === '') return null;
-  const number = typeof value === 'number' ? value : Number(String(value).replace(',', '.'));
-  return Number.isFinite(number) ? number : null;
-}
 
 function onZero(value: ZeroChoice): void {
   recipe.setZero(value);
@@ -108,7 +102,9 @@ function onZero(value: ZeroChoice): void {
             :aria-describedby="recipe.invalidAxis === dimension.axis ? 'stock-error' : undefined"
             no-error-icon
             hide-bottom-space
-            @update:model-value="(value) => recipe.setDimension(dimension.axis, toNumber(value))"
+            @update:model-value="
+              (value) => recipe.setDimension(dimension.axis, parseDecimal(value))
+            "
           />
         </div>
       </div>

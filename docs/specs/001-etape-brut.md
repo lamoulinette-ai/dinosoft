@@ -35,7 +35,8 @@ Expert : nom de la recette, position de la pièce (décalage X/Y), rotation (0, 
 
 - `Recipe` : inchangée ; `part` reste facultative.
 - Nouveau `RecipeDraft` (création) : `name`, `machine_profile_id`.
-- Nouveau `RecipeSummary` (liste) : `id`, `name`, `updated_at`.
+- Nouveau `RecipeSummary` (liste) : `id`, `name`, `updated_at`, `has_stock`, `has_part`
+  (ajout lot bis).
 - `Stock` : bornes ajoutées par la configuration (`stock_limits` dans `machining.yaml` :
   dimension minimale, par défaut 1 mm), jamais en dur.
 - Nouveau `MachineProfileStore` : profils enregistrés en JSON dans le dossier de données,
@@ -70,6 +71,9 @@ Expert : nom de la recette, position de la pièce (décalage X/Y), rotation (0, 
 | `POST` | `/api/recipes/{id}/part` | envoie un fichier SVG ou DXF ; renvoie `PartGeometry` et le placement centré |
 | `PUT` | `/api/recipes/{id}/part/placement` | modifie position et rotation, après contrôle des marges |
 | `GET` | `/api/recipes/{id}/part` | relit la géométrie et le placement de la pièce (ajout tâche 4) |
+| `GET` | `/api/recipes` | liste des recettes (`RecipeSummary`), la plus récente d'abord (ajout tâche 3) |
+| `PUT` | `/api/recipes/{id}/name` | renomme la recette (ajout lot bis) |
+| `DELETE` | `/api/recipes/{id}/part` | retire la pièce et son fichier (ajout lot bis) |
 
 ## Précisions validées le 21/12/2026 (tâches 4 et 5)
 
@@ -81,6 +85,64 @@ Expert : nom de la recette, position de la pièce (décalage X/Y), rotation (0, 
 - Le fichier importé est copié dans `parts/` du dossier de données et relu à la demande.
 - Le serveur et l'interface sont développés en parallèle ; l'interface suit le contrat
   ci-dessus pour les routes de la pièce, puis est branchée sur les vraies routes.
+
+## Corrections de la relecture (validées le 22/12/2026)
+
+- Les nombres non finis (NaN, infini) sont refusés par tous les modèles.
+- Le brut est enregistré automatiquement dès qu'il est valide (court délai après la
+  saisie) ; le placement est donc réglable sans quitter l'étape. « Valider et continuer »
+  valide l'étape et passe à la suivante. Le centrage n'est calculé que par le serveur.
+- Unités DXF : toutes les valeurs de `$INSUNITS` sont converties ; blocs (`INSERT`) lus.
+- Taille d'envoi contrôlée avant la réception du fichier ; nombre de points borné
+  (`part_import.max_points`).
+- Chaque modification de recette est faite sous un même verrou (lecture, modification,
+  écriture) ; écritures sur disque avec `fsync`.
+- Précisions de contrat (serveur, 22/12/2026) :
+  - `PartGeometry.source_unit` vaut `mm`, `cm`, `in`, `px` ou une unité DXF : `ft`, `mi`,
+    `m`, `km`, `uin`, `mil`, `yd`, `angstrom`, `nm`, `um`, `dm`, `dam`, `hm`, `gm`, `au`,
+    `ly`, `pc`, `us_ft`, `us_in`, `us_yd`, `us_mi`. Un `$INSUNITS` inconnu donne
+    `part.unreadable`.
+  - Un corps refusé par la validation garde le format FastAPI `{detail: [...]}` ; une
+    valeur non finie y apparaît en texte (`"inf"`, `"nan"`).
+  - `PUT /part/placement` sans pièce renvoie `part.not_found`.
+  - L'envoi complet est borné à `max_file_mb` + `part_import.upload_overhead_kb` ;
+    au-delà : `part.too_large` (`max_mb`).
+  - Le nom de fichier perd ses caractères Unicode Cc et Cf et ses espaces en bord ; un nom
+    vide ou sans point donne `part.unsupported_format` avec `extension = ""`.
+
+## Lot bis (validé le 22/12/2026, après intégration des corrections)
+
+- Renommer une recette : `PUT /api/recipes/{id}/name` (`{name}`, 1 à 120 caractères,
+  espaces de bord et caractères de contrôle retirés) ; champ « Nom » modifiable dans le
+  mode Expert (enregistré à la sortie du champ ou sur Entrée).
+- Brouillons : à l'ouverture, l'interface reprend la recette la plus récente si elle est
+  vide (ni brut ni pièce) ; au démarrage, le serveur supprime les brouillons vides plus
+  vieux que `recipes.empty_draft_retention_days` (30 jours, configuration). Une recette
+  avec brut ou pièce n'est jamais supprimée.
+- Retirer la pièce : `DELETE /api/recipes/{id}/part` (retire la pièce et son fichier) ;
+  bouton « Retirer » dans la barre de la pièce ; si le fichier est illisible ou absent,
+  la barre l'indique et propose « Retirer » et « Remplacer ».
+- Précisions de contrat (serveur, 22/12/2026) :
+  - `PUT /api/recipes/{id}/name` : corps `{"name": str}`, réponse `StoredRecipe`. Le nom
+    perd ses caractères Unicode Cc et Cf puis ses espaces de bord ; s'il fait alors moins
+    de 1 ou plus de 120 caractères, réponse 422 de validation FastAPI `{detail: [...]}`
+    (`string_too_short`, `string_too_long`). Recette inconnue : `recipe.not_found`.
+  - `DELETE /api/recipes/{id}/part` : réponse `StoredRecipe` (recette sans pièce). Le
+    fichier de la pièce est supprimé après l'écriture de la recette ; fonctionne aussi si
+    le fichier est absent ou illisible. Sans pièce : `part.not_found` ; recette inconnue :
+    `recipe.not_found`.
+  - `RecipeSummary` porte `has_stock` et `has_part` (booléens) : l'interface sait si la
+    recette la plus récente est vide sans la relire.
+  - Nettoyage au démarrage du serveur : une recette dont `stock` et `part` sont absents
+    et dont `updated_at` est plus vieux que `recipes.empty_draft_retention_days` jours
+    (`storage/data/storage.yaml`, 30) est supprimée ; un fichier de recette illisible est
+    gardé et signalé au journal.
+  - Nom du fichier envoyé limité à `part_import.max_file_name_chars` caractères Unicode
+    (`machining.yaml`, 255) : au-delà, 422 `part.file_name_too_long` (`max_chars`). Le
+    nom (`filename`, et `filename*` décodé s'il est présent) est contrôlé avant la lecture
+    du formulaire, dans les 64 premiers Ko du corps, puis de nouveau après nettoyage.
+  - `POST /api/recipes/{id}/part` dont le formulaire multipart est illisible : 422
+    `part.unreadable` au lieu du 400 de Starlette.
 
 ## Erreurs (à ajouter dans `errors.py`, `fr-FR.json`, `en-US.json`)
 
@@ -95,7 +157,10 @@ Expert : nom de la recette, position de la pièce (décalage X/Y), rotation (0, 
 | `part.exceeds_stock` | `axis`, `excess_mm` | la pièce (avec la marge) sort du brut |
 | `recipe.unreadable` | `recipe_id` | fichier de recette abîmé (ajout tâche 3) |
 | `part.too_large` | `max_mb` | fichier plus gros que `part_import.max_file_mb` (ajout tâche 4) |
+| `part.not_found` | — | réglage du placement ou retrait de la pièce alors que la recette n'en a pas (ajout relecture, lot bis) |
+| `part.too_complex` | `max_points` | dessin au-delà de `part_import.max_points` points (ajout relecture) |
 | `stock.below_minimum` | `axis`, `min_mm` | dimension sous `stock_limits.min_dimension_mm` (ajout tâche 3) |
+| `part.file_name_too_long` | `max_chars` | nom de fichier au-delà de `part_import.max_file_name_chars` caractères (ajout lot bis) |
 
 ## Glossaire (à ajouter au CLAUDE.md avant le code)
 

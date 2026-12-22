@@ -1,0 +1,3 @@
+# Réglages de l'enregistrement local de Dinosoft.
+recipes:
+  empty_draft_retention_days: 30

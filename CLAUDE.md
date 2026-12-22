@@ -139,6 +139,7 @@ anglais via i18n. Correspondance obligatoire :
 | Encadrant | `supervisor` |
 | Mode Expert | `expert_mode` |
 | Recette brouillon | `recipe_draft` |
+| Brouillon vide (ni brut ni pièce) | `empty_draft` |
 | Profil actif | `active_profile` |
 | Profil d'exemple | `example_profile` |
 | Dossier de données | `data_dir` |
@@ -160,6 +161,7 @@ Tout nouveau concept est ajouté à ce tableau **avant** d'apparaître dans le c
 | Encadrant / Membre formé | Supervisor / Trained member |
 | Mode Expert | Expert mode |
 | Recette brouillon / Profil d'exemple | Draft recipe / Example profile |
+| Brouillon vide | Empty draft |
 | Pièce / Marge / Placement | Part / Margin / Placement |
 | Prête / En mouvement / En pause / Alarme / Déconnectée | Ready / Moving / Paused / Alarm / Disconnected |
 

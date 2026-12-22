@@ -1,21 +1,29 @@
 """Application FastAPI : contrat entre le serveur et l'interface (schéma OpenAPI)."""
 
+from datetime import timedelta
+
 from fastapi import FastAPI, Request
+from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from opentelemetry.instrumentation.fastapi import FastAPIInstrumentor
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict
 from pydantic_ai import Agent
+from starlette.exceptions import HTTPException
 
 from dinosoft import __version__
 from dinosoft.api.machine_routes import machine_router
+from dinosoft.api.multipart_errors import part_upload_http_error
 from dinosoft.api.part_routes import part_router
 from dinosoft.api.recipe_routes import recipe_router
+from dinosoft.api.upload_limit import UploadLimitMiddleware
+from dinosoft.api.validation import validation_error
 from dinosoft.cam.defaults import load_machining_defaults
 from dinosoft.cam.facing import FacingRequest, facing_program
 from dinosoft.cam.feeds import CuttingParams, compute_cutting_params
 from dinosoft.errors import DinosoftError, ErrorParam
 from dinosoft.machine.profile import MachineProfile
 from dinosoft.materials.library import Material, load_builtin_library
+from dinosoft.part.cache import GeometryCache
 from dinosoft.recipe.models import Stock, Tool
 from dinosoft.settings import Settings
 from dinosoft.storage import (
@@ -23,6 +31,7 @@ from dinosoft.storage import (
     PartFileStore,
     RecipeStore,
     load_example_profile,
+    load_storage_config,
 )
 from dinosoft.telemetry import setup_telemetry
 
@@ -43,6 +52,8 @@ class ApiError(BaseModel):
 
 class FacingPlanRequest(BaseModel):
     """Demande de surfaçage depuis l'étape Préparation."""
+
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
 
     stock: Stock
     tool: Tool
@@ -68,12 +79,18 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     machining = load_machining_defaults()
     profiles = MachineProfileStore(settings.data_dir, load_example_profile())
     recipes = RecipeStore(settings.data_dir)
+    retention = load_storage_config().recipes.empty_draft_retention_days
+    recipes.remove_empty_drafts(timedelta(days=retention))
     parts = PartFileStore(settings.data_dir)
+    cache = GeometryCache()
 
     @app.exception_handler(DinosoftError)
     async def _dinosoft_error(_: Request, exc: DinosoftError) -> JSONResponse:
         body = ApiError(code=exc.code.value, params=exc.params)
         return JSONResponse(status_code=422, content=body.model_dump())
+
+    app.add_exception_handler(RequestValidationError, validation_error)
+    app.add_exception_handler(HTTPException, part_upload_http_error)
 
     @app.get("/api/health")
     def health() -> Health:
@@ -91,8 +108,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         return FacingPlan(params=params, gcode=gcode)
 
     app.include_router(machine_router(profiles))
-    app.include_router(recipe_router(recipes, profiles, parts, materials, machining))
-    app.include_router(part_router(recipes, parts, machining.part_import))
+    app.include_router(recipe_router(recipes, profiles, parts, cache, materials, machining))
+    app.include_router(part_router(recipes, parts, cache, machining.part_import))
+    app.add_middleware(UploadLimitMiddleware, defaults=machining.part_import)
     FastAPIInstrumentor.instrument_app(app)
     return app
 

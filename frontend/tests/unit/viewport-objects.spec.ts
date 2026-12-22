@@ -1,4 +1,4 @@
-import { LineLoop, Mesh, type Object3D } from 'three';
+import { LineLoop, Mesh, type LineBasicMaterial, type Object3D } from 'three';
 import { describe, expect, it } from 'vitest';
 
 import { buildSceneObjects, disposeSceneObjects, toThree } from '@/viewport/objects';
@@ -7,6 +7,7 @@ import { buildSceneModel } from '@/viewport/scene';
 
 import { partView } from './support/setup';
 
+const CENTRED = { offset_x_mm: 60, offset_y_mm: 40, rotation_deg: 0 as const, margin_mm: null };
 const LABELS = { bed: 'Plateau', length: '300 mm', width: '435 mm', excess: '+35 mm' };
 
 function all(root: Object3D): Object3D[] {
@@ -25,7 +26,7 @@ describe('objets three.js de la vue', () => {
       travel: { x: 600, y: 400, z: 100 },
       stock: { x: 300, y: 435, z: 18 },
       zero: 'corner',
-      part: partView(),
+      part: partView({ effective_placement: CENTRED }),
       overflow: { axis: 'y', excessMm: 35 },
       partOverflow: false,
     });
@@ -42,6 +43,25 @@ describe('objets three.js de la vue', () => {
     );
     expect(red).toHaveLength(1);
     expect(() => disposeSceneObjects(group)).not.toThrow();
+  });
+
+  it('dessine en rouge le contour d’une pièce qui sort du brut (part.exceeds_stock)', () => {
+    const lineColours = (partOverflow: boolean): string[] => {
+      const model = buildSceneModel({
+        travel: { x: 600, y: 400, z: 100 },
+        stock: { x: 150, y: 200, z: 18 },
+        zero: 'corner',
+        part: partView({ effective_placement: CENTRED }),
+        overflow: null,
+        partOverflow,
+      });
+      return all(buildSceneObjects(model, { ...LABELS, excess: null }))
+        .filter((o): o is LineLoop => o instanceof LineLoop)
+        .map((o) => (o.material as LineBasicMaterial).color.getHexString());
+    };
+    const red = VIEWPORT_PALETTE.errorEdge.slice(1);
+    expect(lineColours(false)).not.toContain(red);
+    expect(lineColours(true)).toContain(red);
   });
 
   it('ne dessine que le plateau tant qu’il n’y a pas de brut', () => {

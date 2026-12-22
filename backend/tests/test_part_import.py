@@ -3,12 +3,15 @@ import itertools
 import math
 from pathlib import Path
 
+import ezdxf
 import pytest
 
 from dinosoft.cam.defaults import MachiningDefaults, PartImportDefaults
 from dinosoft.errors import DinosoftError, ErrorCode
+from dinosoft.part.dxf import dxf_unit
 from dinosoft.part.importer import (
     check_file_size,
+    check_pieces,
     copy_limited,
     max_file_bytes,
     part_format,
@@ -169,7 +172,14 @@ def test_part_format_refuses_other_extensions(name: str, extension: str) -> None
 
 
 def test_copy_stops_as_soon_as_the_limit_is_passed() -> None:
-    defaults = PartImportDefaults(curve_tolerance_mm=0.05, min_margin_mm=2, max_file_mb=1)
+    defaults = PartImportDefaults(
+        curve_tolerance_mm=0.05,
+        min_margin_mm=2,
+        max_file_mb=1,
+        upload_overhead_kb=64,
+        max_points=100_000,
+        max_file_name_chars=255,
+    )
     limit = max_file_bytes(defaults)
     assert limit == 1024 * 1024
     target = io.BytesIO()
@@ -185,4 +195,78 @@ def test_copy_stops_as_soon_as_the_limit_is_passed() -> None:
 def test_xml_that_is_not_an_svg_is_unreadable(tmp_path: Path, defaults: PartImportDefaults) -> None:
     with pytest.raises(DinosoftError) as caught:
         read_part(write_svg(tmp_path, "<dessin><rect/></dessin>"), "svg", defaults)
+    assert caught.value.code is ErrorCode.PART_UNREADABLE
+
+
+@pytest.mark.parametrize(
+    ("insunits", "mm_per_unit", "unit"),
+    [(6, 1000.0, "m"), (2, 304.8, "ft"), (14, 100.0, "dm"), (9, 0.0254, "mil")],
+)
+def test_dxf_units_are_converted_to_millimetres(
+    tmp_path: Path, defaults: PartImportDefaults, insunits: int, mm_per_unit: float, unit: str
+) -> None:
+    geometry = read_part(write_dxf(tmp_path, insunits, scale=1 / mm_per_unit), "dxf", defaults)
+    _assert_reference_box(geometry)
+    assert geometry.source_unit == unit
+
+
+def test_dxf_unit_table() -> None:
+    assert dxf_unit(0) == ("mm", 1.0)
+    assert dxf_unit(21)[1] == pytest.approx(304.8006096)
+    with pytest.raises(ValueError, match="99"):
+        dxf_unit(99)
+
+
+def test_dxf_with_an_unknown_unit_is_unreadable(
+    tmp_path: Path, defaults: PartImportDefaults
+) -> None:
+    with pytest.raises(DinosoftError) as caught:
+        read_part(write_dxf(tmp_path, 99), "dxf", defaults)
+    assert caught.value.code is ErrorCode.PART_UNREADABLE
+
+
+def test_dxf_blocks_are_exploded_with_their_placement(
+    tmp_path: Path, defaults: PartImportDefaults
+) -> None:
+    document = ezdxf.new()
+    document.header["$INSUNITS"] = INSUNITS_MM
+    document.blocks.new("HOLE").add_circle((0, 0), 5)
+    pair = document.blocks.new("PAIR")
+    pair.add_blockref("HOLE", (0, 0))
+    pair.add_blockref("HOLE", (20, 0), dxfattribs={"xscale": 2, "yscale": 2})
+    modelspace = document.modelspace()
+    modelspace.add_lwpolyline([(0, 0), (180, 0), (180, 120), (0, 120)], close=True)
+    modelspace.add_blockref("PAIR", (50, 50), dxfattribs={"rotation": 90})
+    path = tmp_path / "blocks.dxf"
+    document.saveas(path)
+
+    geometry = read_part(path, "dxf", defaults)
+    assert len(geometry.polylines) == 3
+    assert geometry.bounding_box.max_x == pytest.approx(180, abs=1e-6)
+    assert geometry.bounding_box.max_y == pytest.approx(120, abs=1e-6)
+    holes = sorted(
+        (
+            (min(p.x for p in pl.points) + max(p.x for p in pl.points)) / 2,
+            (min(p.y for p in pl.points) + max(p.y for p in pl.points)) / 2,
+            (max(p.x for p in pl.points) - min(p.x for p in pl.points)) / 2,
+        )
+        for pl in geometry.polylines[1:]
+    )
+    assert holes[0] == pytest.approx((50, 50, 5), abs=TOLERANCE_MM)
+    assert holes[1] == pytest.approx((50, 70, 10), abs=TOLERANCE_MM)
+
+
+def test_drawing_with_too_many_points_is_too_complex(
+    tmp_path: Path, defaults: PartImportDefaults
+) -> None:
+    few = defaults.model_copy(update={"max_points": 10})
+    with pytest.raises(DinosoftError) as caught:
+        read_part(write_svg(tmp_path, SVG_MM), "svg", few)
+    assert caught.value.code is ErrorCode.PART_TOO_COMPLEX
+    assert caught.value.params == {"max_points": 10}
+
+
+def test_non_finite_coordinates_are_unreadable(defaults: PartImportDefaults) -> None:
+    with pytest.raises(DinosoftError) as caught:
+        check_pieces([[(0.0, 0.0), (math.inf, 1.0)]], defaults)
     assert caught.value.code is ErrorCode.PART_UNREADABLE
