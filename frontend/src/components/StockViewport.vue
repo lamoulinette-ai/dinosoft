@@ -185,7 +185,7 @@ function fit(): void {
         class="stock-viewport__drop-frame"
         :class="{ 'stock-viewport__drop-frame--active': dragging }"
       />
-      <p v-if="hasScene" class="stock-viewport__orbit-hint absolute-bottom-right q-ma-none">
+      <p v-if="hasScene" class="stock-viewport__orbit-hint q-ma-none">
         {{ t('viewport.orbitHint') }}
       </p>
       <p v-if="!model.stock" class="stock-viewport__hint absolute-center q-ma-none">
@@ -219,7 +219,12 @@ function fit(): void {
   background: v-bind('VIEWPORT_PALETTE.dropFrameFill');
 }
 .stock-viewport__orbit-hint {
-  padding: 6px 10px;
+  position: absolute;
+  right: 24px;
+  bottom: 22px;
+  padding: 4px 10px;
+  border-radius: 6px;
+  background: v-bind('VIEWPORT_PALETTE.hintBackground');
   font-size: var(--ds-font-small);
   color: v-bind('VIEWPORT_PALETTE.bedLabel');
   pointer-events: none;

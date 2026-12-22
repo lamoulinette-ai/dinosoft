@@ -21,6 +21,7 @@ export const VIEWPORT_PALETTE = {
   axisY: '#42a5f5',
   axisZ: '#66bb6a',
   zeroDot: '#ffffff',
+  hintBackground: 'rgba(23, 32, 28, 0.85)',
   dropFrame: 'rgba(92, 192, 163, 0.45)',
   dropFrameActive: '#5cc0a3',
   dropFrameFill: 'rgba(92, 192, 163, 0.12)',
