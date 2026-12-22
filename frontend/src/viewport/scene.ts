@@ -290,6 +290,42 @@ export function frameBox(box: Box3, view: CameraView, aspect: number, padding = 
   return { target, halfWidth, halfHeight: halfWidth / safeAspect, basis };
 }
 
+/**
+ * Bornes de la rotation libre de la vue : angle depuis la verticale (radians), du dessus
+ * presque vertical jusqu'à l'horizon (jamais sous le plateau), et facteur de zoom.
+ */
+export const ORBIT_LIMITS = {
+  minPolar: 0.01,
+  maxPolar: Math.PI / 2,
+  minZoom: 0.5,
+  maxZoom: 8,
+} as const;
+
+/**
+ * Direction vers la caméra pour un point de vue, ramenée dans les bornes de la rotation
+ * libre. La vue de dessus est inclinée de `minPolar` vers l'avant : la verticale exacte
+ * empêcherait de tourner autour de l'axe Z.
+ */
+export function orbitDirection(view: CameraView): Vec3 {
+  const direction = VIEW_BASES[view].toCamera;
+  const polar = Math.acos(Math.min(1, Math.max(-1, direction.z)));
+  const bounded = Math.min(ORBIT_LIMITS.maxPolar, Math.max(ORBIT_LIMITS.minPolar, polar));
+  if (bounded === polar) return direction;
+  const horizontal = Math.hypot(direction.x, direction.y);
+  const hx = horizontal > 0 ? direction.x / horizontal : 0;
+  const hy = horizontal > 0 ? direction.y / horizontal : -1;
+  return {
+    x: hx * Math.sin(bounded),
+    y: hy * Math.sin(bounded),
+    z: Math.cos(bounded),
+  };
+}
+
+/** Millimètres de scène par pixel d'écran, pour garder les étiquettes à taille fixe. */
+export function mmPerPixel(halfHeight: number, zoom: number, heightPx: number): number {
+  return (2 * halfHeight) / (Math.max(zoom, Number.EPSILON) * Math.max(heightPx, 1));
+}
+
 /** Phrases du résumé textuel de la vue (clés i18n et paramètres), dans l'ordre de lecture. */
 export function describeScene(
   model: SceneModel,

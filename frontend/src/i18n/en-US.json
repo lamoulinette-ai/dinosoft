@@ -63,7 +63,8 @@
     "summaryPart": "{x} × {y} mm part centred",
     "summaryPartPlaced": "{x} × {y} mm part at the chosen position",
     "summaryZeroCorner": "zero point at the front-left corner",
-    "summaryZeroCenter": "zero point at the centre"
+    "summaryZeroCenter": "zero point at the centre",
+    "orbitHint": "Drag to rotate · pinch or scroll to zoom"
   },
   "options": {
     "title": "Settings",

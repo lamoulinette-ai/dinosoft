@@ -2,11 +2,15 @@ import { describe, expect, it } from 'vitest';
 
 import type { PartView } from '@/api/types';
 import {
+  ORBIT_LIMITS,
+  VIEW_BASES,
   buildSceneModel,
   centeredPlacement,
   describeScene,
   frameBox,
   framingBox,
+  mmPerPixel,
+  orbitDirection,
   placePolylines,
   rotatedSize,
   stockOrigin,
@@ -149,5 +153,33 @@ describe('scène de l’étape Brut', () => {
       { key: 'viewport.summaryPart', params: { x: '180', y: '120' } },
       { key: 'viewport.summaryZeroCenter', params: {} },
     ]);
+  });
+});
+
+describe('rotation libre de la vue', () => {
+  it('incline à peine la vue de dessus pour pouvoir tourner autour de Z', () => {
+    const top = orbitDirection('top');
+    expect(Math.acos(top.z)).toBeCloseTo(ORBIT_LIMITS.minPolar, 6);
+    expect(top.x).toBeCloseTo(0, 6);
+    expect(top.y).toBeLessThan(0);
+    expect(Math.hypot(top.x, top.y, top.z)).toBeCloseTo(1, 6);
+  });
+
+  it('garde la vue de face et la vue 3/4 telles quelles', () => {
+    expect(orbitDirection('front')).toEqual(VIEW_BASES.front.toCamera);
+    expect(orbitDirection('iso')).toEqual(VIEW_BASES.iso.toCamera);
+  });
+
+  it('ne descend jamais sous le plateau', () => {
+    expect(ORBIT_LIMITS.maxPolar).toBeLessThanOrEqual(Math.PI / 2);
+    for (const view of ['top', 'front', 'iso'] as const) {
+      expect(orbitDirection(view).z).toBeGreaterThanOrEqual(-1e-9);
+    }
+  });
+
+  it('garde les étiquettes à taille fixe quand on zoome', () => {
+    expect(mmPerPixel(400, 1, 800)).toBeCloseTo(1, 9);
+    expect(mmPerPixel(400, 2, 800)).toBeCloseTo(0.5, 9);
+    expect(mmPerPixel(400, 0, 0)).toBeGreaterThan(0);
   });
 });
