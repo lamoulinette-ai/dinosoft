@@ -5,7 +5,6 @@ import {
   ORBIT_LIMITS,
   VIEW_BASES,
   buildSceneModel,
-  centeredPlacement,
   describeScene,
   frameBox,
   framingBox,
@@ -14,6 +13,7 @@ import {
   placePolylines,
   rotatedSize,
   stockOrigin,
+  turnAroundCentre,
   zeroPosition,
 } from '@/viewport/scene';
 
@@ -22,14 +22,17 @@ import { partView } from './support/setup';
 const TRAVEL = { x: 600, y: 400, z: 100 };
 const STOCK = { x: 300, y: 200, z: 18 };
 const fmt = (n: number): string => String(n);
+const CENTRED = { offset_x_mm: 60, offset_y_mm: 40, rotation_deg: 0 as const, margin_mm: null };
 
 function boundsOf(points: { x: number; y: number }[]) {
-  return {
-    minX: Math.min(...points.map((p) => p.x)),
-    minY: Math.min(...points.map((p) => p.y)),
-    maxX: Math.max(...points.map((p) => p.x)),
-    maxY: Math.max(...points.map((p) => p.y)),
-  };
+  const box = { minX: Infinity, minY: Infinity, maxX: -Infinity, maxY: -Infinity };
+  for (const p of points) {
+    box.minX = Math.min(box.minX, p.x);
+    box.minY = Math.min(box.minY, p.y);
+    box.maxX = Math.max(box.maxX, p.x);
+    box.maxY = Math.max(box.maxY, p.y);
+  }
+  return box;
 }
 
 describe('scène de l’étape Brut', () => {
@@ -48,18 +51,50 @@ describe('scène de l’étape Brut', () => {
     expect(box).toEqual({ minX: 10, minY: 5, maxX: 130, maxY: 185 });
   });
 
-  it('centre la pièce sur le brut quand aucun placement n’est choisi', () => {
-    expect(centeredPlacement(partView().geometry, STOCK)).toEqual({
-      offset_x_mm: 60,
-      offset_y_mm: 40,
-      rotation_deg: 0,
-      margin_mm: null,
-    });
-    const model = buildSceneModel({
+  it('tourne la pièce en gardant le centre de sa boîte englobante', () => {
+    const geometry = partView().geometry;
+    const turned = turnAroundCentre(geometry, CENTRED, 90);
+    expect(turned).toEqual({ offset_x_mm: 90, offset_y_mm: 10, rotation_deg: 90, margin_mm: null });
+    expect(turnAroundCentre(geometry, turned, 180)).toEqual({ ...CENTRED, rotation_deg: 180 });
+    expect(turnAroundCentre(geometry, turned, 270)).toEqual({ ...turned, rotation_deg: 270 });
+  });
+
+  it('dessine un dessin de 200 000 points sans dépasser la pile d’appels', () => {
+    const count = 200_000;
+    const points = Array.from({ length: count }, (_, i) => ({
+      x: 100 + 100 * Math.cos((2 * Math.PI * i) / count),
+      y: 50 + 50 * Math.sin((2 * Math.PI * i) / count),
+    }));
+    const geometry = {
+      polylines: [{ points, closed: true }],
+      bounding_box: { min_x: 0, min_y: 0, max_x: 200, max_y: 100 },
+      source_unit: 'mm',
+    };
+    const placed = placePolylines(geometry, { ...CENTRED, rotation_deg: 90 });
+    expect(placed[0]?.points).toHaveLength(count);
+    const box = boundsOf(placed[0]?.points ?? []);
+    expect(box.minX).toBeCloseTo(60, 6);
+    expect(box.maxX).toBeCloseTo(160, 6);
+    expect(box.minY).toBeCloseTo(40, 6);
+    expect(box.maxY).toBeCloseTo(240, 6);
+  });
+
+  it('n’affiche le contour qu’au placement renvoyé par le serveur', () => {
+    const pending = buildSceneModel({
       travel: TRAVEL,
       stock: STOCK,
       zero: 'corner',
       part: partView(),
+      overflow: null,
+      partOverflow: false,
+    });
+    expect(pending.contours).toEqual([]);
+    expect(pending.partSize).toEqual({ x: 180, y: 120 });
+    const model = buildSceneModel({
+      travel: TRAVEL,
+      stock: STOCK,
+      zero: 'corner',
+      part: partView({ effective_placement: CENTRED }),
       overflow: null,
       partOverflow: false,
     });
@@ -133,7 +168,7 @@ describe('scène de l’étape Brut', () => {
           overflow: null,
           partOverflow: false,
         }),
-        { materialLabel: 'Pin', zero: 'corner', reading: false, format: fmt },
+        { materialLabel: 'Pin', zero: 'corner', reading: false, format: fmt, formatExcess: fmt },
       ),
     ).toEqual([{ key: 'viewport.summaryEmpty', params: {} }]);
 
@@ -146,7 +181,7 @@ describe('scène de l’étape Brut', () => {
         overflow: null,
         partOverflow: false,
       }),
-      { materialLabel: 'Pin', zero: 'center', reading: false, format: fmt },
+      { materialLabel: 'Pin', zero: 'center', reading: false, format: fmt, formatExcess: fmt },
     );
     expect(items).toEqual([
       { key: 'viewport.summary', params: { x: '300', y: '200', z: '18', material: 'Pin' } },

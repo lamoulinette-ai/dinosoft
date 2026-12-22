@@ -21,6 +21,9 @@ export const VIEWPORT_PALETTE = {
   axisY: '#42a5f5',
   axisZ: '#66bb6a',
   zeroDot: '#ffffff',
+  dropFrame: 'rgba(92, 192, 163, 0.45)',
+  dropFrameActive: '#5cc0a3',
+  dropFrameFill: 'rgba(92, 192, 163, 0.12)',
 } as const;
 
 /** Taille des textes de la vue, en pixels d'écran. */

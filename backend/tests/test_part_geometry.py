@@ -1,5 +1,6 @@
 import itertools
 import math
+import time
 
 import pytest
 
@@ -16,7 +17,14 @@ from dinosoft.part.geometry import (
 from dinosoft.part.placement import centered_placement, check_part_fits, effective_placement
 from dinosoft.recipe.models import PartGeometry, PartPlacement, Stock
 
-DEFAULTS = PartImportDefaults(curve_tolerance_mm=0.05, min_margin_mm=2.0, max_file_mb=10)
+DEFAULTS = PartImportDefaults(
+    curve_tolerance_mm=0.05,
+    min_margin_mm=2.0,
+    max_file_mb=10,
+    upload_overhead_kb=64,
+    max_points=100_000,
+    max_file_name_chars=255,
+)
 RECTANGLE = ((0.0, 0.0), (100.0, 0.0), (100.0, 50.0), (0.0, 50.0), (0.0, 0.0))
 
 
@@ -183,3 +191,33 @@ def test_part_exactly_at_the_margin_fits() -> None:
     check_part_fits(_rectangle(), None, _stock(104, 54), DEFAULTS)
     placement = PartPlacement(offset_x_mm=2, offset_y_mm=2, rotation_deg=270)
     check_part_fits(_rectangle(), placement, _stock(54, 104), DEFAULTS)
+
+
+def test_ends_on_both_sides_of_a_grid_line_are_joined() -> None:
+    pieces = [
+        [(-10.0, 0.0), (0.0499, -0.001)],
+        [(5.0, 5.0), (0.0501, 0.0001)],
+        [(5.0, 5.0), (8.0, 9.0)],
+    ]
+    outlines = join_pieces(pieces, 0.05)
+    assert len(outlines) == 1
+    assert outlines[0].points[0] == (-10.0, 0.0)
+    assert outlines[0].points[-1] == (8.0, 9.0)
+
+
+def test_join_order_follows_the_pieces_when_several_ends_match() -> None:
+    pieces = [[(0.0, 0.0), (1.0, 0.0)], [(1.0, 0.0), (1.0, 5.0)], [(1.0, 0.0), (1.0, -5.0)]]
+    outlines = join_pieces(pieces, 0.05)
+    assert outlines[0].points == ((0.0, 0.0), (1.0, 0.0), (1.0, 5.0))
+    assert outlines[1].points == ((1.0, 0.0), (1.0, -5.0))
+
+
+def test_many_separate_segments_are_joined_in_linear_time() -> None:
+    pieces = [
+        [(float(i % 100) * 3, float(i // 100) * 3), (i % 100 * 3 + 1.0, i // 100 * 3 + 1.0)]
+        for i in range(8000)
+    ]
+    started = time.perf_counter()
+    outlines = join_pieces(pieces, 0.05)
+    assert time.perf_counter() - started < 1.0
+    assert len(outlines) == 8000

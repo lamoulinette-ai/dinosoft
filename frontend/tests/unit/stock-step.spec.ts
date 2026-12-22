@@ -214,6 +214,25 @@ describe('étape Brut', () => {
     expect(w.find('.part-import [role="alert"]').exists()).toBe(false);
   });
 
+  it('importe un fichier déposé sur la vue 3D et refuse les autres formats', async () => {
+    const { server } = await open({ 'POST /api/recipes/r1/part': { body: partView() } });
+    const w = wrapper as VueWrapper;
+    const stage = w.get('.stock-viewport__stage');
+    expect(w.find('.stock-viewport__drop-frame').exists()).toBe(true);
+    const drop = async (name: string) => {
+      const file = new File(['<svg/>'], name);
+      await stage.trigger('drop', { dataTransfer: { files: [file], types: ['Files'] } });
+      await settle();
+    };
+    await drop('photo.jpg');
+    expect(w.get('.part-import [role="alert"]').text()).toContain('(.jpg)');
+    expect(server.calls.some((c) => c.key === 'POST /api/recipes/r1/part')).toBe(false);
+    await drop('Support.SVG');
+    expect(server.calls.some((c) => c.key === 'POST /api/recipes/r1/part')).toBe(true);
+    expect(w.get('.part-import__card').text()).toContain('support-etagere.svg');
+    expect(w.find('.stock-viewport__drop-frame').exists()).toBe(false);
+  });
+
   it('refuse un fichier ni SVG ni DXF avant l’envoi', async () => {
     const { server } = await open();
     const w = wrapper as VueWrapper;
@@ -235,6 +254,108 @@ describe('étape Brut', () => {
     await settle();
     expect(wrapper.text()).toContain('Le serveur Dinosoft ne répond pas');
     expect(reason(wrapper)).toBe('Le serveur doit répondre pour continuer.');
+  });
+
+  it('une coupure pendant l’enregistrement ne fige pas l’étape', async () => {
+    const routes: Record<string, FakeResponse> = baseRoutes();
+    fakeServer(routes);
+    const mounted = await mountWith(MainLayout, 'fr-FR', {}, StepPage);
+    wrapper = mounted.wrapper;
+    await settle();
+    const w = wrapper;
+    await typeDimensions(w, '300', '200', '18');
+    await nextButton(w).trigger('click');
+    await settle();
+    expect(w.get('.step-page__panel [role="alert"]').text()).toContain(
+      'Le serveur Dinosoft ne répond pas',
+    );
+    expect(w.find('.step-page__retry').exists()).toBe(false);
+    routes['PUT /api/recipes/r1/stock'] = { body: {} };
+    await w.get('#stock-z').setValue('19');
+    await settle();
+    expect(w.find('.step-page__panel [role="alert"]').exists()).toBe(false);
+    expect(nextButton(w).attributes('disabled')).toBeUndefined();
+    await nextButton(w).trigger('click');
+    await settle();
+    expect(mounted.router.currentRoute.value.params.step).toBe('preparation');
+  });
+
+  it('ferme l’alerte générale avec « Fermer »', async () => {
+    await open();
+    const w = wrapper as VueWrapper;
+    await typeDimensions(w, '300', '200', '18');
+    await nextButton(w).trigger('click');
+    await settle();
+    await w.get('.step-page__dismiss').trigger('click');
+    expect(w.find('.step-page__panel [role="alert"]').exists()).toBe(false);
+    expect(nextButton(w).attributes('disabled')).toBeUndefined();
+  });
+
+  it('relance le démarrage avec « Réessayer » après un échec', async () => {
+    const routes: Record<string, FakeResponse> = {};
+    const server = fakeServer(routes);
+    const mounted = await mountWith(MainLayout, 'fr-FR', {}, StepPage);
+    wrapper = mounted.wrapper;
+    await settle();
+    const w = wrapper;
+    expect(reason(w)).toBe('Le serveur doit répondre pour continuer.');
+    Object.assign(routes, baseRoutes(), { 'PUT /api/recipes/r1/stock': { body: {} } });
+    await w.get('.step-page__retry').trigger('click');
+    await settle();
+    expect(server.calls.filter((c) => c.key === 'POST /api/recipes')).toHaveLength(1);
+    expect(w.find('.step-page__panel [role="alert"]').exists()).toBe(false);
+    await typeDimensions(w, '300', '200', '18');
+    expect(nextButton(w).attributes('disabled')).toBeUndefined();
+    await nextButton(w).trigger('click');
+    await settle();
+    expect(mounted.router.currentRoute.value.params.step).toBe('preparation');
+  });
+
+  it('traduit part.exceeds_stock renvoyé à l’enregistrement du brut', async () => {
+    await open({
+      'POST /api/recipes/r1/part': { body: partView() },
+      'PUT /api/recipes/r1/stock': {
+        status: 422,
+        body: { code: 'part.exceeds_stock', params: { axis: 'x', excess_mm: 34 } },
+      },
+    });
+    const w = wrapper as VueWrapper;
+    await chooseFile(w, 'support-etagere.svg');
+    await settle();
+    await typeDimensions(w, '150', '200', '18');
+    await nextButton(w).trigger('click');
+    await settle();
+    expect(w.get('.part-import [role="alert"]').text()).toContain(
+      'La pièce dépasse du brut de 34 mm en X, marge comprise.',
+    );
+    expect(nextButton(w).attributes('disabled')).toBeDefined();
+    expect(useWorkflowStore().isValidated('stock')).toBe(false);
+  });
+
+  it('n’affiche jamais un excès à 0 : arrondi au dixième supérieur', async () => {
+    await open({
+      'PUT /api/recipes/r1/stock': {
+        status: 422,
+        body: { code: 'stock.exceeds_travel', params: { axis: 'x', excess_mm: 0.04 } },
+      },
+    });
+    const w = wrapper as VueWrapper;
+    await typeDimensions(w, '600.04', '200', '18');
+    await nextButton(w).trigger('click');
+    await settle();
+    expect(w.get('#stock-error').text()).toContain('course X de la machine de 0,1 mm');
+    expect(w.get('.stock-viewport__summary').text()).toContain('dépasse la course X de 0,1 mm');
+  });
+
+  it('ne laisse pas envoyer une dimension infinie ou non numérique', async () => {
+    const { server } = await open({ 'PUT /api/recipes/r1/stock': { body: {} } });
+    const w = wrapper as VueWrapper;
+    await typeDimensions(w, '1e999', '200', '18');
+    expect(nextButton(w).attributes('disabled')).toBeDefined();
+    expect(reason(w)).toBe('Renseignez les dimensions du brut.');
+    await nextButton(w).trigger('click');
+    await settle();
+    expect(server.calls.some((c) => c.key === 'PUT /api/recipes/r1/stock')).toBe(false);
   });
 
   it('verrouille les étapes 2 à 5 avec un cadenas', async () => {

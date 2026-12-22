@@ -16,17 +16,24 @@ export const UNREACHABLE = 'server.unreachable';
 /** Code affiché quand le serveur échoue sans erreur métier. */
 export const FAILED = 'server.failed';
 
-/** Échec d'un appel au serveur, porteur d'un code d'erreur traduisible. */
+/** Échec d'un appel au serveur, porteur d'un code d'erreur traduisible et du statut HTTP. */
 export class ApiError extends Error {
   readonly code: string;
   readonly params: ErrorParams;
+  readonly status: number | null;
 
-  constructor(code: string, params: ErrorParams = {}) {
+  constructor(code: string, params: ErrorParams = {}, status: number | null = null) {
     super(code);
     this.name = 'ApiError';
     this.code = code;
     this.params = params;
+    this.status = status;
   }
+}
+
+/** Vrai quand le serveur a refusé le corps envoyé à sa validation (422 sans code métier). */
+export function isValidationRefusal(error: unknown): boolean {
+  return error instanceof ApiError && error.status === 422 && error.code === FAILED;
 }
 
 /** Ramène n'importe quelle erreur levée par un appel à un code traduisible. */
@@ -54,11 +61,11 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   }
   if (response.status === 422) {
     const body: unknown = await response.json().catch(() => null);
-    if (isBusinessError(body)) throw new ApiError(body.code, body.params);
-    throw new ApiError(FAILED);
+    if (isBusinessError(body)) throw new ApiError(body.code, body.params, 422);
+    throw new ApiError(FAILED, {}, 422);
   }
   if (response.status >= 502 && response.status <= 504) throw new ApiError(UNREACHABLE);
-  if (!response.ok) throw new ApiError(FAILED);
+  if (!response.ok) throw new ApiError(FAILED, {}, response.status);
   try {
     return (await response.json()) as T;
   } catch {
@@ -90,6 +97,9 @@ export const api = {
 
   getRecipe: (id: string): Promise<StoredRecipe> => request(`/recipes/${encodeURIComponent(id)}`),
 
+  renameRecipe: (id: string, name: string): Promise<StoredRecipe> =>
+    sendJson('PUT', `/recipes/${encodeURIComponent(id)}/name`, { name }),
+
   updateStock: (id: string, stock: Stock, workZero: WorkZero): Promise<StoredRecipe> =>
     sendJson('PUT', `/recipes/${encodeURIComponent(id)}/stock`, { stock, work_zero: workZero }),
 
@@ -98,6 +108,9 @@ export const api = {
     form.append('file', file, file.name);
     return request(`/recipes/${encodeURIComponent(id)}/part`, { method: 'POST', body: form });
   },
+
+  removePart: (id: string): Promise<StoredRecipe> =>
+    request(`/recipes/${encodeURIComponent(id)}/part`, { method: 'DELETE' }),
 
   getPart: (id: string): Promise<PartView | null> =>
     request(`/recipes/${encodeURIComponent(id)}/part`),

@@ -41,7 +41,9 @@
     "reasonFix": "Fix the highlighted values to continue.",
     "reasonReading": "Reading the drawing…",
     "reasonStarting": "Preparing the recipe…",
-    "reasonServer": "The server must respond to continue."
+    "reasonServer": "The server must respond to continue.",
+    "retry": "Retry",
+    "dismiss": "Close"
   },
   "viewport": {
     "label": "3D view",
@@ -131,7 +133,10 @@
       "unreadable": "The part file is unreadable or damaged.",
       "empty": "The file contains no usable contour.",
       "exceeds_stock": "The part extends {excess_mm} mm beyond the stock in {axis}, margin included.",
-      "too_large": "File too large: {max_mb} MB maximum."
+      "too_large": "File too large: {max_mb} MB maximum.",
+      "not_found": "No part has been imported for this recipe.",
+      "too_complex": "Drawing too detailed: {max_points} points maximum.",
+      "file_name_too_long": "File name too long: {max_chars} characters maximum. Rename the file and try again."
     },
     "server": {
       "unreachable": "The Dinosoft server is not responding: check that it is running.",
@@ -180,7 +185,13 @@
     "marginAuto": "Auto",
     "recentre": "Centre the part",
     "placementNeedsPart": "Import a drawing first to adjust its placement.",
-    "placementNeedsStock": "Placement can be adjusted once the stock is saved with “Validate and continue”."
+    "placementNeedsStock": "Placement can be adjusted as soon as the stock dimensions are saved.",
+    "orDrop": "or drop it on the view",
+    "removePart": "Remove",
+    "partBroken": "File unreadable or missing",
+    "partFileUnknown": "Part drawing",
+    "nameEmpty": "Give the recipe a name.",
+    "nameRejected": "Name refused: 1 to 120 characters."
   },
   "recipe": {
     "defaultName": "Recipe of {date}"

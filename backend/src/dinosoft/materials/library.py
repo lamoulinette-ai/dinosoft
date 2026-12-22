@@ -16,7 +16,7 @@ from dinosoft.errors import DinosoftError, ErrorCode
 class ChipLoad(BaseModel):
     """Avance par dent recommandée pour un diamètre d'outil donné."""
 
-    model_config = ConfigDict(frozen=True, extra="forbid")
+    model_config = ConfigDict(frozen=True, extra="forbid", allow_inf_nan=False)
 
     diameter_mm: PositiveFloat
     chip_load_mm: PositiveFloat
@@ -25,7 +25,7 @@ class ChipLoad(BaseModel):
 class Material(BaseModel):
     """Un matériau usinable."""
 
-    model_config = ConfigDict(frozen=True, extra="forbid")
+    model_config = ConfigDict(frozen=True, extra="forbid", allow_inf_nan=False)
 
     id: str
     family: Literal["wood", "panel", "plastic", "metal"]

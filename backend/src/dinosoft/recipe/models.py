@@ -6,13 +6,23 @@ Unités : millimètres, mm/min, tr/min.
 from datetime import datetime
 from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, PositiveFloat, PositiveInt
+from pydantic import (
+    BaseModel,
+    BeforeValidator,
+    ConfigDict,
+    Field,
+    PositiveFloat,
+    PositiveInt,
+    StringConstraints,
+)
+
+from dinosoft.text import strip_invisible
 
 Ratio = Annotated[float, Field(ge=0.0, le=1.0)]
 
 
 class _Model(BaseModel):
-    model_config = ConfigDict(extra="forbid")
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
 
 
 class Stock(_Model):
@@ -67,12 +77,42 @@ class BoundingBox(_Model):
     max_y: float
 
 
+type SourceUnit = Literal[
+    "mm",
+    "cm",
+    "in",
+    "px",
+    "ft",
+    "mi",
+    "m",
+    "km",
+    "uin",
+    "mil",
+    "yd",
+    "angstrom",
+    "nm",
+    "um",
+    "dm",
+    "dam",
+    "hm",
+    "gm",
+    "au",
+    "ly",
+    "pc",
+    "us_ft",
+    "us_in",
+    "us_yd",
+    "us_mi",
+]
+"""Unité du fichier d'origine : SVG (``px`` sans unité) ou ``$INSUNITS`` du DXF."""
+
+
 class PartGeometry(_Model):
     """Contours 2D d'une pièce importée, en millimètres."""
 
     polylines: list[Polyline] = Field(min_length=1)
     bounding_box: BoundingBox
-    source_unit: Literal["mm", "cm", "in", "px"]
+    source_unit: SourceUnit
 
 
 class PartPlacement(_Model):
@@ -133,11 +173,27 @@ class FinishingStep(_Model):
     quality: Ratio = 0.7
 
 
+def _clean_name(value: object) -> object:
+    return strip_invisible(value) if isinstance(value, str) else value
+
+
+type RecipeName = Annotated[
+    str, StringConstraints(min_length=1, max_length=120), BeforeValidator(_clean_name)
+]
+"""Nom de recette sans caractères Unicode Cc et Cf ni espaces en bord, 1 à 120 caractères."""
+
+
 class RecipeDraft(_Model):
     """Données nécessaires pour créer une recette brouillon."""
 
-    name: str = Field(min_length=1, max_length=120)
+    name: RecipeName
     machine_profile_id: str
+
+
+class RecipeRename(_Model):
+    """Nouveau nom d'une recette."""
+
+    name: RecipeName
 
 
 class RecipeSummary(_Model):
@@ -146,6 +202,8 @@ class RecipeSummary(_Model):
     id: str
     name: str
     updated_at: datetime
+    has_stock: bool
+    has_part: bool
 
 
 class Recipe(_Model):

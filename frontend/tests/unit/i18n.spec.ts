@@ -1,9 +1,25 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+
 import { describe, expect, it } from 'vitest';
+
+import { FAILED, UNREACHABLE } from '@/api/client';
 
 import enUS from '@/i18n/en-US.json';
 import frFR from '@/i18n/fr-FR.json';
 
 type Messages = { [key: string]: string | Messages };
+
+const ERRORS_PY = resolve(import.meta.dirname, '../../../backend/src/dinosoft/errors.py');
+const INTERFACE_ERROR_CODES = [UNREACHABLE, FAILED];
+
+/** Codes d'erreur déclarés par le serveur (`NOM = "domaine.code"` dans `errors.py`). */
+function serverErrorCodes(): string[] {
+  const source = readFileSync(ERRORS_PY, 'utf-8');
+  return [...source.matchAll(/^\s+[A-Z_]+\s*=\s*"([a-z_]+\.[a-z_]+)"/gm)].map(
+    (match) => match[1] ?? '',
+  );
+}
 
 function keys(messages: Messages, prefix = ''): string[] {
   return Object.entries(messages).flatMap(([key, value]) =>
@@ -37,28 +53,14 @@ describe('traductions', () => {
       'sleep',
       'disconnected',
     ];
-    const errorCodes = [
-      'machine.disconnected',
-      'machine.alarm',
-      'machine.timeout',
-      'machine.rejected',
-      'profile.invalid',
-      'profile.not_found',
-      'recipe.not_found',
-      'recipe.unreadable',
-      'stock.exceeds_travel',
-      'stock.below_minimum',
-      'part.unsupported_format',
-      'part.unreadable',
-      'part.empty',
-      'part.exceeds_stock',
-      'part.too_large',
-      'material.unknown',
-      'cam.stock_too_small',
-      'cam.depth_invalid',
-    ];
-    const all = keys(frFR);
-    for (const s of statuses) expect(all).toContain(`machine.status.${s}`);
-    for (const c of errorCodes) expect(all).toContain(`errors.${c}`);
+    const errorCodes = [...serverErrorCodes(), ...INTERFACE_ERROR_CODES];
+    expect(serverErrorCodes()).toContain('stock.exceeds_travel');
+    const fr = keys(frFR);
+    const en = keys(enUS);
+    for (const s of statuses) expect(fr).toContain(`machine.status.${s}`);
+    for (const c of errorCodes) {
+      expect(fr).toContain(`errors.${c}`);
+      expect(en).toContain(`errors.${c}`);
+    }
   });
 });

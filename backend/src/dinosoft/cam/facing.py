@@ -17,7 +17,7 @@ _tracer = get_tracer(__name__)
 class FacingRequest(BaseModel):
     """Paramètres du surfaçage. Zéro de travail : coin avant gauche, dessus du brut."""
 
-    model_config = ConfigDict(frozen=True)
+    model_config = ConfigDict(frozen=True, allow_inf_nan=False)
 
     depth_mm: float = Field(gt=0.0, le=10.0)
     stepover_ratio: float | None = Field(default=None, gt=0.05, le=0.9)

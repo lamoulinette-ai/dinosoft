@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { storeToRefs } from 'pinia';
-import { computed, onMounted } from 'vue';
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRouter } from 'vue-router';
 
@@ -19,6 +19,8 @@ const workflow = useWorkflowStore();
 const recipe = useRecipeStore();
 const { canGoBack, current } = storeToRefs(workflow);
 
+const validating = ref(false);
+
 const reasonKey = computed(() => (current.value === 'stock' ? recipe.blockingReason : null));
 const canContinue = computed(() => (current.value === 'stock' ? recipe.canValidate : true));
 const reasonIsError = computed(() => reasonKey.value === 'workflow.reasonFix');
@@ -29,7 +31,14 @@ async function go(step: string | null): Promise<void> {
 
 async function validateAndContinue(): Promise<void> {
   const step = current.value;
-  if (step === 'stock' && !(await recipe.saveStock())) return;
+  if (step === 'stock') {
+    validating.value = true;
+    try {
+      if (!(await recipe.validateStock())) return;
+    } finally {
+      validating.value = false;
+    }
+  }
   workflow.validate(step);
   await go(workflow.next());
 }
@@ -41,6 +50,8 @@ onMounted(() => {
   }).format(new Date());
   void recipe.start(t('recipe.defaultName', { date }));
 });
+
+onBeforeUnmount(() => recipe.cancelScheduledSave());
 </script>
 
 <template>
@@ -90,8 +101,8 @@ onMounted(() => {
           class="app-footer__next"
           :class="{ 'app-footer__next--off': !canContinue }"
           :label="t('workflow.validateContinue')"
-          :disable="!canContinue"
-          :loading="recipe.saving"
+          :disable="!canContinue || validating"
+          :loading="validating"
           @click="validateAndContinue"
         />
       </q-toolbar>

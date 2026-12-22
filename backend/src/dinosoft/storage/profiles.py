@@ -16,7 +16,7 @@ from dinosoft.storage.json_files import read_model, write_model
 logger = logging.getLogger(__name__)
 
 PROFILE_ID_PATTERN = re.compile(r"[a-z0-9][a-z0-9-]{0,63}")
-"""Identifiant de profil : sert de nom de fichier, donc sans point ni séparateur."""
+"""Identifiant de profil accepté : minuscules, chiffres et tirets, 64 caractères au plus."""
 
 
 class ProfileList(BaseModel):

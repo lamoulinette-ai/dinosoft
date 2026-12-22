@@ -1,15 +1,24 @@
 import json
+import os
+import sys
+import threading
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 import pytest
 
+import dinosoft.storage.json_files as json_files
 from dinosoft.errors import DinosoftError, ErrorCode
 from dinosoft.machine.profile import MachineProfile
 from dinosoft.recipe.models import Recipe, RecipeDraft, Stock
 from dinosoft.settings import Settings, default_data_dir
-from dinosoft.storage import MachineProfileStore, RecipeStore, load_example_profile
-from dinosoft.storage.json_files import read_model, write_model
+from dinosoft.storage import (
+    MachineProfileStore,
+    PartFileStore,
+    RecipeStore,
+    load_example_profile,
+)
+from dinosoft.storage.json_files import read_model, sync_dir, write_model
 
 
 @pytest.fixture
@@ -166,3 +175,77 @@ def test_data_dir_comes_from_the_environment(
     monkeypatch.delenv("DINOSOFT_DATA_DIR")
     assert Settings.from_env().data_dir == default_data_dir()
     assert default_data_dir().name == "Dinosoft"
+
+
+def test_concurrent_modifications_are_all_kept(data_dir: Path) -> None:
+    recipes = RecipeStore(data_dir)
+    recipe_id = recipes.create(RecipeDraft(name="r", machine_profile_id="example")).id
+
+    def append(recipe: Recipe) -> Recipe:
+        return recipe.model_copy(update={"name": recipe.name + "x"})
+
+    threads = [threading.Thread(target=recipes.modify, args=(recipe_id, append)) for _ in range(20)]
+    for thread in threads:
+        thread.start()
+    for thread in threads:
+        thread.join()
+    assert recipes.get(recipe_id).recipe.name == "r" + "x" * 20
+
+
+def test_failed_modification_leaves_the_recipe_unchanged(data_dir: Path) -> None:
+    recipes = RecipeStore(data_dir)
+    stored = recipes.create(RecipeDraft(name="r", machine_profile_id="example"))
+    written: list[str] = []
+
+    def refuse(_: Recipe) -> Recipe:
+        raise DinosoftError(ErrorCode.PART_NOT_FOUND)
+
+    with pytest.raises(DinosoftError):
+        recipes.modify(stored.id, refuse, lambda saved: written.append(saved.id))
+    assert recipes.get(stored.id) == stored
+    assert written == []
+    recipes.modify(stored.id, lambda recipe: recipe, lambda saved: written.append(saved.id))
+    assert written == [stored.id]
+
+
+def test_files_are_synced_to_disk_before_being_replaced(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, pine_block: Stock
+) -> None:
+    synced: list[int] = []
+    real_fsync = os.fsync
+
+    def counting_fsync(handle: int) -> None:
+        synced.append(handle)
+        real_fsync(handle)
+
+    monkeypatch.setattr(os, "fsync", counting_fsync)
+    write_model(tmp_path / "stock.json", pine_block)
+    assert len(synced) == 2
+    parts = PartFileStore(tmp_path)
+    staged = parts.stage(lambda stream: stream.write(b"<svg/>"))
+    parts.commit(staged, "a" * 32, ".svg")
+    assert len(synced) == 4
+
+
+def test_directory_sync_is_skipped_on_windows(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    opened: list[object] = []
+    monkeypatch.setattr(json_files.os, "open", lambda *args: opened.append(args))
+    monkeypatch.setattr(sys, "platform", "win32")
+    sync_dir(tmp_path)
+    assert opened == []
+
+
+def test_other_drawings_of_the_recipe_are_removed(tmp_path: Path) -> None:
+    parts = PartFileStore(tmp_path)
+    recipe_id = "b" * 32
+    for extension in (".svg", ".dxf"):
+        parts.commit(parts.stage(lambda stream: stream.write(b"x")), recipe_id, extension)
+    other = parts.commit(parts.stage(lambda stream: stream.write(b"x")), "c" * 32, ".svg")
+    removed = parts.remove_others(recipe_id, f"parts/{recipe_id}.dxf")
+    assert [path.name for path in removed] == [f"{recipe_id}.svg"]
+    assert sorted(p.name for p in (tmp_path / "parts").iterdir()) == [
+        f"{recipe_id}.dxf",
+        other.removeprefix("parts/"),
+    ]

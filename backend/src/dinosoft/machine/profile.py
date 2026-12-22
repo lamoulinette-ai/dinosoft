@@ -29,7 +29,7 @@ _VFD_KEYS = {
 class SpindleProfile(BaseModel):
     """Broche ou défonceuse de la machine."""
 
-    model_config = ConfigDict(frozen=True, extra="forbid")
+    model_config = ConfigDict(frozen=True, extra="forbid", allow_inf_nan=False)
 
     kind: SpindleKind
     min_rpm: float | None = None
@@ -39,7 +39,7 @@ class SpindleProfile(BaseModel):
 class MachineProfile(BaseModel):
     """Description d'une machine, sans texte localisé."""
 
-    model_config = ConfigDict(frozen=True, extra="forbid")
+    model_config = ConfigDict(frozen=True, extra="forbid", allow_inf_nan=False)
 
     id: str
     name: str

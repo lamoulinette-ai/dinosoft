@@ -1,16 +1,16 @@
 """Contours 2D de la pièce : découpage des courbes, raccordement, boîte englobante, rotation."""
 
+import itertools
 import math
 from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass
 from typing import Literal
 
 from dinosoft.errors import DinosoftError, ErrorCode
-from dinosoft.recipe.models import BoundingBox, PartGeometry, Point, Polyline
+from dinosoft.recipe.models import BoundingBox, PartGeometry, Point, Polyline, SourceUnit
 
 type Vertex = tuple[float, float]
 type Rotation = Literal[0, 90, 180, 270]
-type SourceUnit = Literal["mm", "cm", "in", "px"]
 
 _MIN_DEPTH = 3
 _MAX_DEPTH = 16
@@ -81,26 +81,58 @@ def _outline(points: list[Vertex], tolerance: float) -> Outline:
     return Outline(points=tuple(points), closed=False)
 
 
-def _extend(chain: list[Vertex], piece: list[Vertex], tolerance: float) -> bool:
-    """Ajoute ``piece`` à une extrémité de ``chain`` si leurs extrémités coïncident."""
-    if _distance(chain[-1], piece[0]) <= tolerance:
-        chain.extend(piece[1:])
-    elif _distance(chain[-1], piece[-1]) <= tolerance:
-        chain.extend(reversed(piece[:-1]))
-    elif _distance(chain[0], piece[-1]) <= tolerance:
-        chain[:0] = piece[:-1]
-    elif _distance(chain[0], piece[0]) <= tolerance:
-        chain[:0] = reversed(piece[1:])
-    else:
-        return False
-    return True
+type _Cell = tuple[int, int]
+type _End = tuple[int, bool]
+"""Extrémité d'un morceau : indice du morceau, vrai pour son dernier point."""
+
+
+class _EndpointIndex:
+    """Extrémités des morceaux ouverts, rangées sur une grille de pas ``tolerance``."""
+
+    def __init__(self, pieces: Sequence[Sequence[Vertex]], tolerance: float) -> None:
+        self._pieces = pieces
+        self.tolerance = tolerance
+        self._cells: dict[_Cell, list[_End]] = {}
+        self.used = [False] * len(pieces)
+        for index, piece in enumerate(pieces):
+            self._cells.setdefault(self._cell(piece[0]), []).append((index, False))
+            self._cells.setdefault(self._cell(piece[-1]), []).append((index, True))
+
+    def _cell(self, point: Vertex) -> _Cell:
+        return (math.floor(point[0] / self.tolerance), math.floor(point[1] / self.tolerance))
+
+    def take(self, point: Vertex) -> _End | None:
+        """Retire et renvoie l'extrémité libre la plus ancienne à ``tolerance`` de ``point``."""
+        column, row = self._cell(point)
+        best: _End | None = None
+        for cell in itertools.product((column - 1, column, column + 1), (row - 1, row, row + 1)):
+            for index, is_last in self._cells.get(cell, ()):
+                if self.used[index] or (best is not None and index >= best[0]):
+                    continue
+                end = self._pieces[index][-1 if is_last else 0]
+                if _distance(point, end) <= self.tolerance:
+                    best = (index, is_last)
+        if best is not None:
+            self.used[best[0]] = True
+        return best
+
+
+def _grow(chain: list[Vertex], index: _EndpointIndex, pieces: Sequence[list[Vertex]]) -> None:
+    """Prolonge ``chain`` par sa fin tant qu'un morceau s'y raccorde et qu'elle reste ouverte."""
+    while not _closes(chain, index.tolerance):
+        found = index.take(chain[-1])
+        if found is None:
+            return
+        piece_index, is_last = found
+        piece = pieces[piece_index]
+        chain.extend(reversed(piece[:-1]) if is_last else piece[1:])
 
 
 def join_pieces(pieces: Iterable[Sequence[Vertex]], tolerance: float) -> list[Outline]:
     """Relie les morceaux ouverts dont les extrémités coïncident à ``tolerance`` près.
 
-    Un contour qui se referme est marqué fermé ; les morceaux de moins de deux points
-    distincts sont écartés.
+    Chaque chaîne est prolongée par sa fin puis par son début. Un contour qui se referme
+    est marqué fermé ; les morceaux de moins de deux points distincts sont écartés.
     """
     outlines: list[Outline] = []
     open_pieces: list[list[Vertex]] = []
@@ -112,16 +144,16 @@ def join_pieces(pieces: Iterable[Sequence[Vertex]], tolerance: float) -> list[Ou
             outlines.append(_outline(points, tolerance))
         else:
             open_pieces.append(points)
-    while open_pieces:
-        chain = open_pieces.pop(0)
-        extended = True
-        while extended and not _closes(chain, tolerance):
-            extended = False
-            for index, piece in enumerate(open_pieces):
-                if _extend(chain, piece, tolerance):
-                    open_pieces.pop(index)
-                    extended = True
-                    break
+    index = _EndpointIndex(open_pieces, tolerance)
+    for start, piece in enumerate(open_pieces):
+        if index.used[start]:
+            continue
+        index.used[start] = True
+        chain = list(piece)
+        _grow(chain, index, open_pieces)
+        chain.reverse()
+        _grow(chain, index, open_pieces)
+        chain.reverse()
         outlines.append(_outline(_without_duplicates(chain), tolerance))
     return outlines
 
