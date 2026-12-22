@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { TresCanvas } from '@tresjs/core';
-import { NoToneMapping, OrthographicCamera, type Group } from 'three';
+import { NoToneMapping, OrthographicCamera, Vector3, type Group } from 'three';
+import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { onBeforeUnmount, onMounted, ref, shallowRef, watch, watchEffect } from 'vue';
 
 import {
@@ -12,8 +13,11 @@ import {
 } from '@/viewport/objects';
 import { VIEWPORT_PALETTE } from '@/viewport/palette';
 import {
+  ORBIT_LIMITS,
   frameBox,
   framingBox,
+  mmPerPixel,
+  orbitDirection,
   type CameraView,
   type Framing,
   type SceneModel,
@@ -24,6 +28,8 @@ const props = defineProps<{
   labels: SceneLabels;
   view: CameraView;
   framing: Framing;
+  /** Change à chaque demande de point de vue ou de recadrage : la vue revient à sa pose. */
+  resetToken: number;
 }>();
 
 const CAMERA_DISTANCE_MM = 5000;
@@ -35,8 +41,34 @@ const camera = new OrthographicCamera(-1, 1, 1, -1, 1, CAMERA_DISTANCE_MM * 2);
 const objects = shallowRef<Group>(buildSceneObjects(props.model, props.labels));
 
 let observer: ResizeObserver | null = null;
+let controls: OrbitControls | null = null;
+let halfHeight = 1;
+let poseKey = '';
+const target = new Vector3();
+
+function render(): void {
+  scaleLabels(objects.value, mmPerPixel(halfHeight, camera.zoom, size.value.height));
+  canvas.value?.context?.renderer.invalidate();
+}
+
+function attachControls(): void {
+  const element = root.value?.querySelector('canvas');
+  if (!element || controls) return;
+  controls = new OrbitControls(camera, element);
+  controls.enablePan = false;
+  controls.enableDamping = false;
+  controls.minPolarAngle = ORBIT_LIMITS.minPolar;
+  controls.maxPolarAngle = ORBIT_LIMITS.maxPolar;
+  controls.minZoom = ORBIT_LIMITS.minZoom;
+  controls.maxZoom = ORBIT_LIMITS.maxZoom;
+  controls.target.copy(target);
+  controls.update();
+  controls.addEventListener('change', render);
+}
 
 onMounted(() => {
+  attachControls();
+  if (!controls) requestAnimationFrame(attachControls);
   if (!root.value || typeof ResizeObserver === 'undefined') return;
   observer = new ResizeObserver(([entry]) => {
     if (!entry) return;
@@ -50,6 +82,8 @@ onMounted(() => {
 
 onBeforeUnmount(() => {
   observer?.disconnect();
+  controls?.removeEventListener('change', render);
+  controls?.dispose();
   disposeSceneObjects(objects.value);
 });
 
@@ -71,15 +105,23 @@ watchEffect(() => {
   camera.right = frame.halfWidth;
   camera.top = frame.halfHeight;
   camera.bottom = -frame.halfHeight;
-  const target = toThree(frame.target);
-  camera.position
-    .copy(target)
-    .add(toThree(frame.basis.toCamera).multiplyScalar(CAMERA_DISTANCE_MM));
-  camera.up.copy(toThree(frame.basis.up));
-  camera.lookAt(target);
+  halfHeight = frame.halfHeight;
+
+  const key = `${props.view}|${props.framing}|${props.resetToken}`;
+  if (key !== poseKey) {
+    poseKey = key;
+    target.copy(toThree(frame.target));
+    camera.position
+      .copy(target)
+      .add(toThree(orbitDirection(props.view)).multiplyScalar(CAMERA_DISTANCE_MM));
+    camera.up.set(0, 1, 0);
+    camera.zoom = 1;
+    camera.lookAt(target);
+    controls?.target.copy(target);
+  }
   camera.updateProjectionMatrix();
-  scaleLabels(objects.value, (2 * frame.halfHeight) / height);
-  canvas.value?.context?.renderer.invalidate();
+  controls?.update();
+  render();
 });
 </script>
 
@@ -101,5 +143,6 @@ watchEffect(() => {
 .stock-canvas {
   position: absolute;
   inset: 0;
+  touch-action: none;
 }
 </style>

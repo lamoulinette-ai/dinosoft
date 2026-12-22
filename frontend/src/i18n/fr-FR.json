@@ -63,7 +63,8 @@
     "summaryPart": "pièce {x} × {y} mm centrée",
     "summaryPartPlaced": "pièce {x} × {y} mm à la position réglée",
     "summaryZeroCorner": "point zéro au coin avant gauche",
-    "summaryZeroCenter": "point zéro au centre"
+    "summaryZeroCenter": "point zéro au centre",
+    "orbitHint": "Glisser pour tourner · pincer ou molette pour zoomer"
   },
   "options": {
     "title": "Réglages",

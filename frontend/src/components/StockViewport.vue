@@ -7,6 +7,7 @@ import { useMachineStore } from '@/stores/machine';
 import { useRecipeStore } from '@/stores/recipe';
 import { formatMm } from '@/utils/format';
 import type { SceneLabels } from '@/viewport/objects';
+import { VIEWPORT_PALETTE } from '@/viewport/palette';
 import {
   buildSceneModel,
   describeScene,
@@ -24,6 +25,7 @@ const { activeProfile } = storeToRefs(useMachineStore());
 
 const view = ref<CameraView>('iso');
 const framing = ref<Framing>('bed');
+const resetToken = ref(0);
 
 const CAMERAS: {
   view: CameraView;
@@ -89,6 +91,12 @@ const hasScene = computed(() => model.value.bed !== null || model.value.stock !=
 function choose(value: CameraView): void {
   view.value = value;
   framing.value = 'bed';
+  resetToken.value += 1;
+}
+
+function fit(): void {
+  framing.value = 'content';
+  resetToken.value += 1;
 }
 </script>
 
@@ -119,7 +127,7 @@ function choose(value: CameraView): void {
         icon="fit_screen"
         class="ds-outline-btn stock-viewport__fit"
         :label="t('viewport.fit')"
-        @click="framing = 'content'"
+        @click="fit"
       />
     </div>
 
@@ -131,8 +139,12 @@ function choose(value: CameraView): void {
           :labels="labels"
           :view="view"
           :framing="framing"
+          :reset-token="resetToken"
         />
       </div>
+      <p v-if="hasScene" class="stock-viewport__orbit-hint absolute-bottom-right q-ma-none">
+        {{ t('viewport.orbitHint') }}
+      </p>
       <p v-if="!model.stock" class="stock-viewport__hint absolute-center q-ma-none">
         {{ t('viewport.emptyHint') }}
       </p>
@@ -151,6 +163,12 @@ function choose(value: CameraView): void {
 </template>
 
 <style scoped>
+.stock-viewport__orbit-hint {
+  padding: 6px 10px;
+  font-size: var(--ds-font-small);
+  color: v-bind('VIEWPORT_PALETTE.bedLabel');
+  pointer-events: none;
+}
 .stock-viewport {
   overflow: hidden;
   min-height: 360px;
